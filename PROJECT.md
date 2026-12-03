@@ -24,3 +24,6 @@ v0.4 build READY. Added one immutable USD quotation per request, whole-cent amou
 
 ## v0.6 messaging preview
 v0.5 build READY. Private per-request text conversations, realtime INSERT subscription, latest 100 messages, sender derived from authenticated identity, read-only completed/cancelled requests, connection state and manual refresh. RLS and publication verified; security advisor clean. No message editing/deletion by normal roles. Delivery, reconnect and cross-account isolation still need browser tests. Before launch: rate limits, moderation, retention/account deletion policy (sender FK currently restricts deletion), older-message pagination, notifications and unread tracking. Test data only.
+
+## v0.6.1 chat discovery
+Homepage floating Chat with us link to /account?tab=messages. Dedicated customer/admin Messages inbox with selected request conversation open. Signed-in customers can create or reopen a general support conversation, one active per account enforced by a partial unique index. Admin inbox uses existing request pages. Sign-in required; no anonymous chat, no unread indicators, no new-thread realtime inbox refresh yet. Test data only.

@@ -1,0 +1,3 @@
+alter table public.support_requests drop constraint support_requests_service_check;
+alter table public.support_requests add constraint support_requests_service_check check (service in ('writing_editing','research_guidance','tutoring','citation_formatting','presentation_coaching','study_preparation','general_support'));
+create unique index support_requests_one_open_general_chat on public.support_requests(user_id) where service='general_support' and status not in ('completed','cancelled');
