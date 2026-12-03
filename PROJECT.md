@@ -9,3 +9,6 @@ Modern SaaS UI, navy #0F172A, blue #2563EB, white. Learning-first tutoring, edit
 - No credentials or user records committed. Repository is public; make it private before adding proprietary business features.
 - Pending: connect existing Vercel project to Git, lockfile, CI, auth, request portal, admin, payments, privacy, browser and security testing. Do not collect real customer data until reviewed.
 - Keep CueBracket independent.
+
+## v0.2 development branch
+Email/password signup, sign-in, recovery UI and customer request portal implemented using the Supabase browser client, with database RLS. Preview only: no real customer data. Verify email redirects and SMTP, auth flows, cross-account isolation, build and mobile browser behavior before release. Dependency versions pinned; lockfile generation and CI pending. Do not merge until verified.
