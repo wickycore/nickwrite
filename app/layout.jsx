@@ -1,0 +1,1 @@
+import './globals.css'; export const metadata={title:'Nickwrite — Write smarter. Achieve more.',description:'Personalized academic guidance, editing and tutoring.',robots:{index:false,follow:false}}; export default function Layout({children}){return <html lang="en"><body>{children}</body></html>}
