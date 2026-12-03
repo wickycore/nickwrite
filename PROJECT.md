@@ -21,3 +21,6 @@ Admin membership table with no self-grant, RLS restricted request reads/status-o
 
 ## v0.5 quotation preview
 v0.4 build READY. Added one immutable USD quotation per request, whole-cent amounts from $1 to $10,000, scope and customer accept/decline decision. RLS enables admin issue and owner decision only; amount cannot be updated by authenticated roles. Security advisor clean. Quote status deliberately separate from request status and payments. Revisions, expiry, audit trails, actual payment and end-to-end tests pending. Preview only.
+
+## v0.6 messaging preview
+v0.5 build READY. Private per-request text conversations, realtime INSERT subscription, latest 100 messages, sender derived from authenticated identity, read-only completed/cancelled requests, connection state and manual refresh. RLS and publication verified; security advisor clean. No message editing/deletion by normal roles. Delivery, reconnect and cross-account isolation still need browser tests. Before launch: rate limits, moderation, retention/account deletion policy (sender FK currently restricts deletion), older-message pagination, notifications and unread tracking. Test data only.
