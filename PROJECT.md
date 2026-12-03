@@ -18,3 +18,6 @@ v0.2 build READY and account route returned HTTP 200. Private request-documents 
 
 ## v0.4 admin preview
 Admin membership table with no self-grant, RLS restricted request reads/status-only updates, profile and attachment reads. Admin console at /admin. No administrator assigned; owner must first register and verify an account, then project owner grants membership out of band. Customer profiles UI lists saved profiles only; customer profile creation, full account directory, audit history, MFA, quotes, payments, email configuration, malware scanning, quotas and end-to-end access tests remain pending. Preview only.
+
+## v0.5 quotation preview
+v0.4 build READY. Added one immutable USD quotation per request, whole-cent amounts from $1 to $10,000, scope and customer accept/decline decision. RLS enables admin issue and owner decision only; amount cannot be updated by authenticated roles. Security advisor clean. Quote status deliberately separate from request status and payments. Revisions, expiry, audit trails, actual payment and end-to-end tests pending. Preview only.
