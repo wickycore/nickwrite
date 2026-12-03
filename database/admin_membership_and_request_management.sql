@@ -1,0 +1,11 @@
+create table public.admin_members (user_id uuid primary key references auth.users(id) on delete cascade, created_at timestamptz not null default now());
+alter table public.admin_members enable row level security;
+revoke all on public.admin_members from public, anon, authenticated;
+grant select (user_id) on public.admin_members to authenticated;
+grant all on public.admin_members to service_role;
+create policy admin_members_read_self on public.admin_members for select to authenticated using (user_id=(select auth.uid()));
+create policy requests_admin_read on public.support_requests for select to authenticated using (exists (select 1 from public.admin_members a where a.user_id=(select auth.uid())));
+grant update (status) on public.support_requests to authenticated;
+create policy requests_admin_update on public.support_requests for update to authenticated using (exists (select 1 from public.admin_members a where a.user_id=(select auth.uid()))) with check (exists (select 1 from public.admin_members a where a.user_id=(select auth.uid())));
+create policy profiles_admin_read on public.profiles for select to authenticated using (exists (select 1 from public.admin_members a where a.user_id=(select auth.uid())));
+create policy nickwrite_document_admin_read on storage.objects for select to authenticated using (bucket_id='request-documents' and exists (select 1 from public.admin_members a where a.user_id=(select auth.uid())) and cardinality(storage.foldername(name))=2 and exists (select 1 from public.support_requests r where r.id::text=(storage.foldername(name))[2] and r.user_id::text=(storage.foldername(name))[1]));

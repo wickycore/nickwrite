@@ -15,3 +15,6 @@ Email/password signup, sign-in, recovery UI and customer request portal implemen
 
 ## v0.3 document preview
 v0.2 build READY and account route returned HTTP 200. Private request-documents bucket created with PDF/DOCX 5 MiB limit and request ownership policies; advisor returned zero lints. Added authenticated upload, list, download and confirmed removal UI. Preview only. Before launch: two-account storage isolation tests, upload quota enforcement, malware scanning, retention/deletion workflow, email delivery, and full browser tests. Never use real documents in preview.
+
+## v0.4 admin preview
+Admin membership table with no self-grant, RLS restricted request reads/status-only updates, profile and attachment reads. Admin console at /admin. No administrator assigned; owner must first register and verify an account, then project owner grants membership out of band. Customer profiles UI lists saved profiles only; customer profile creation, full account directory, audit history, MFA, quotes, payments, email configuration, malware scanning, quotas and end-to-end access tests remain pending. Preview only.
