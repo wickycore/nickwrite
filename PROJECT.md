@@ -12,3 +12,6 @@ Modern SaaS UI, navy #0F172A, blue #2563EB, white. Learning-first tutoring, edit
 
 ## v0.2 development branch
 Email/password signup, sign-in, recovery UI and customer request portal implemented using the Supabase browser client, with database RLS. Preview only: no real customer data. Verify email redirects and SMTP, auth flows, cross-account isolation, build and mobile browser behavior before release. Dependency versions pinned; lockfile generation and CI pending. Do not merge until verified.
+
+## v0.3 document preview
+v0.2 build READY and account route returned HTTP 200. Private request-documents bucket created with PDF/DOCX 5 MiB limit and request ownership policies; advisor returned zero lints. Added authenticated upload, list, download and confirmed removal UI. Preview only. Before launch: two-account storage isolation tests, upload quota enforcement, malware scanning, retention/deletion workflow, email delivery, and full browser tests. Never use real documents in preview.
