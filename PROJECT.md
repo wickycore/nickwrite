@@ -27,3 +27,6 @@ v0.5 build READY. Private per-request text conversations, realtime INSERT subscr
 
 ## v0.6.1 chat discovery
 Homepage floating Chat with us link to /account?tab=messages. Dedicated customer/admin Messages inbox with selected request conversation open. Signed-in customers can create or reopen a general support conversation, one active per account enforced by a partial unique index. Admin inbox uses existing request pages. Sign-in required; no anonymous chat, no unread indicators, no new-thread realtime inbox refresh yet. Test data only.
+
+## v0.7.0 notification foundation (not delivery)
+Private outbox and three triggers handle five event types. Verified recipients only; no email or message text stored in queue. RLS without client policies intentionally denies client access. Rollback-only SQL fixture test passed isolation, authorized messaging, quote acceptance, immutable price and five correctly routed events. No emails sent. Before delivery: verified Brevo sender and credentials, restricted worker with atomic claim/retry, recipient and role revalidation, notification preferences, rate limits, coalescing, stale queue expiry, retention, signup/reset SMTP, delivery testing. Do not send accumulated test events. Admin not assigned; leaked password protection warning remains. Testing only; no commercial launch.
