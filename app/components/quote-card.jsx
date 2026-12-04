@@ -2,8 +2,8 @@
 import {useEffect,useRef,useState} from 'react';
 const columns='id,request_id,amount_cents,currency,scope,status,created_at';
 const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
-export default function QuoteCard({db,requestId,requestStatus,admin=false}){
-const [open,setOpen]=useState(false),[quote,setQuote]=useState(null),[state,setState]=useState('idle'),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[revision,setRevision]=useState(0),[confirm,setConfirm]=useState(null);
+export default function QuoteCard({db,requestId,requestStatus,admin=false,defaultOpen=false}){
+const [open,setOpen]=useState(defaultOpen),[quote,setQuote]=useState(null),[state,setState]=useState('idle'),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[revision,setRevision]=useState(0),[confirm,setConfirm]=useState(null);
 const mounted=useRef(false);
 useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
 useEffect(()=>{if(!open)return;let active=true;setState('loading');setQuote(null);setNotice('');db.from('quotes').select(columns).eq('request_id',requestId).maybeSingle().then(({data,error})=>{if(!active)return;setState(error?'error':'ready');setQuote(error?null:data);if(error)setNotice('Could not load quotation. Refresh to retry.');},()=>{if(active){setState('error');setNotice('Connection interrupted.');}});return()=>{active=false;};},[db,requestId,open,revision]);
