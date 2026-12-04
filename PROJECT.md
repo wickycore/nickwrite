@@ -39,3 +39,6 @@ Added display-name profile editor using existing RLS, private per-user unread co
 
 ## v0.10.0 service-first redesign
 Homepage emphasizes assignment and coursework guidance, direct service choices and the owner-provided WhatsApp contact. Service deep links open a preselected request form after sign-in. Customer dashboard now has direct request, quotation, message, billing and profile navigation. Existing authentication, RLS, requests, quotations, attachments and billing preserved. Testing notice, academic integrity scope, noindex and disabled payments retained. No tracking scripts, new subscriptions or paid advertisements. WhatsApp number supplied by owner; message delivery not tested. Browser tests pending.
+
+## v0.11.0 request studio and command center
+Public quick-start selector and optional date, three-step request review, same-tab session intent (service/date only), submit lock, request search and status filters on loaded records, visible quotations, admin command center and verified-user identity guard. Preserves existing RLS and does not change schema. Request details are not persisted before submission. Testing, noindex, no real payments, no tracking or real customer data retained. Auth configuration, guest chat via website, actual email/payment integrations, admin activation and browser end-to-end tests remain outstanding.
