@@ -3,8 +3,8 @@ import {useEffect,useRef,useState} from 'react';
 const types={'pdf':'application/pdf','docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
 const limit=5*1024*1024;
 function displayName(name){return name.replace(/^[0-9a-f-]{36}_/i,'');}
-export default function RequestDocuments({db,uid,requestId}){
- const [open,setOpen]=useState(false),[files,setFiles]=useState([]),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[notice,setNotice]=useState(''),[refresh,setRefresh]=useState(0),[confirm,setConfirm]=useState(null);
+export default function RequestDocuments({db,uid,requestId,defaultOpen=false}){
+ const [open,setOpen]=useState(defaultOpen),[files,setFiles]=useState([]),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[notice,setNotice]=useState(''),[refresh,setRefresh]=useState(0),[confirm,setConfirm]=useState(null);
  const active=useRef(false);
  const folder=uid+'/'+requestId;
  const store=db.storage.from('request-documents');
