@@ -23,3 +23,10 @@ Do not promote to commercial use, buy ads, accept real customer data or activate
 
 ## Release gate
 Database tests and successful build do not replace browser, real sandbox, operational and privacy testing. Keep payments disabled and pages noindex until required checks pass.
+
+## Guest regression candidate v0.30
+- Open /request signed out; select a fictional service, review, send via website chat, open /track in same tab.
+- Authorized test admin: issue one test quote; guest accept/decline; refresh and verify unchanged decision.
+- Confirm same-tab registration, archive, old token expiry, conversion once, quote/files/chat on formal request; another account cannot access either archive or request.
+- Repeat on mobile, keyboard and separate browsers; verify expired/closed/rate-limited states. These browser checks require test accounts and staff membership; not yet executed.
+- Public token-based access remains limited but not protected by trusted IP or CAPTCHA; no commercial launch. Review retention and hosting before launch.
