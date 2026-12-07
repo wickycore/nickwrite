@@ -57,3 +57,6 @@ Homepage quick service and preferred-date presets, rotating illustrative support
 
 ## v0.21.0 customer journey reliability
 Explicit service links supersede stale saved intent, validated date and required request fields, preselected services skip the redundant first wizard step, confirmed submission returns a reference and document/chat shortcuts, focused document upload, mobile page menu, scoped loaded customer rows, reset filters on general navigation. Four new automated helper tests. No schema or provider changes. Full signed-in browser validation still pending.
+
+## v0.22.0 unified request workspace
+Customer request detail workspace with overview, document management, quote, messages and actual activity history. Current workflow stage distinguished from verified history. Own-profile display name greeting, profile refresh after save, larger expandable illustrative previews with autoplay paused while expanded. Inbox title search and unread filter, bounded batch unread queries, nonoverlapping polling and message refresh fallback; chat auto-scroll limited to its own log when near bottom. No database or provider changes. Full authenticated browser testing remains pending; test-only scope and existing launch gates remain.
