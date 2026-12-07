@@ -75,3 +75,6 @@ Owner-only confirmed-account RPC creates at most one linked request per archived
 
 ## v0.27–0.30 testing candidate
 v0.27 same-tab guest tracking with server-confirmed reference, status and expiry; no shareable access token or cross-device tracking. v0.28 staff-only immutable USD test quote, guest token-scoped accept/decline, archived quote read-only and separate from formal quotes. v0.29 per-thread 24 successful accesses/minute, existing 8 messages/minute and global creation caps, row locking and 100-message cap per sender. Not bot-proof; IP/CAPTCHA and retention remain launch gates. v0.30 regression candidate with automated build/unit and rollback SQL checks; full signed-in browser/real provider tests not claimed. No charges, real data, paid hosting or new staff privileges.
+
+## v0.31 launch controls
+Staff-only retention preview and explicit cleanup for up to 50 unclaimed guest conversations expired more than 30 days. No automatic deletion; claimed archives, active chats and formal requests excluded. Rollback SQL test passed. Commercial launch remains gated. Auth, CAPTCHA, trusted IP gateway, SMTP, sandbox checkout and plan selection require further setup. No real records deleted or paid services activated.
