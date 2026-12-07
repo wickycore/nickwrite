@@ -72,3 +72,6 @@ Confirmed non-anonymous accounts can explicitly claim their unexpired guest conv
 
 ## v0.26 guest-to-request conversion
 Owner-only confirmed-account RPC creates at most one linked request per archived guest conversation while the linked request exists, with row locking and idempotent retries. User explicitly chooses and reviews own message; structured inquiry restores topic, level, details and valid date. Staff replies remain archive-only. Existing request workspace and RLS continue to apply. Rollback database tests passed. No live payments, guest quotations or public guest tracking introduced.
+
+## v0.27–0.30 testing candidate
+v0.27 same-tab guest tracking with server-confirmed reference, status and expiry; no shareable access token or cross-device tracking. v0.28 staff-only immutable USD test quote, guest token-scoped accept/decline, archived quote read-only and separate from formal quotes. v0.29 per-thread 24 successful accesses/minute, existing 8 messages/minute and global creation caps, row locking and 100-message cap per sender. Not bot-proof; IP/CAPTCHA and retention remain launch gates. v0.30 regression candidate with automated build/unit and rollback SQL checks; full signed-in browser/real provider tests not claimed. No charges, real data, paid hosting or new staff privileges.
