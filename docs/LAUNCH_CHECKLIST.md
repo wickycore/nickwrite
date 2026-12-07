@@ -30,3 +30,13 @@ Database tests and successful build do not replace browser, real sandbox, operat
 - Confirm same-tab registration, archive, old token expiry, conversion once, quote/files/chat on formal request; another account cannot access either archive or request.
 - Repeat on mobile, keyboard and separate browsers; verify expired/closed/rate-limited states. These browser checks require test accounts and staff membership; not yet executed.
 - Public token-based access remains limited but not protected by trusted IP or CAPTCHA; no commercial launch. Review retention and hosting before launch.
+
+## v0.31 launch preparation — 2026-12-07
+- Manual staff retention preview/cleanup implemented and SQL rollback-tested; 30 days after expiry is a proposed testing maintenance threshold, not an approved commercial retention policy. No scheduled deletion or existing data deletion.
+- One confirmed account, zero staff members, one registered request, zero guest conversations and receipts at pre-release audit. Confirm exact administrator email and verify access before granting staff membership. Do not use user metadata to grant admin.
+- Auth redirect: verify Site URL and allow-list at https://supabase.com/dashboard/project/ekswjsioayfdsxetggfb/auth/url-configuration. Site URL https://nickwrite.vercel.app; redirect https://nickwrite.vercel.app/account. Do not disable email verification to bypass SMTP.
+- Configure dedicated verified Brevo sender and custom SMTP in Supabase; do not reuse another project’s secrets. Test signup, confirmation, recovery, resend and login with authorized addresses. Keep dispatch off until validated.
+- PayPal sandbox requires merchant test account, client ID and secret stored server-side, sandbox checkout and webhook/capture verification. No live transactions or receipt writes until owner approves.
+- Turnstile requires site key and server secret; verify server-side and prevent direct anonymous RPC bypass before claiming protection. Trusted-IP gateway/limits and auth CAPTCHA not enabled; existing per-thread quotas alone do not stop bots.
+- Vercel Hobby is noncommercial; choose commercial plan/host before taking customers. Supabase leaked-password protection requires Pro or above. No upgrades or expenses authorized in this release.
+- Finalize commercial privacy, retention schedule, cancellation/refund policy, business identity and attachment safeguards. Confirm signed-in browser tests with separate customer and admin accounts; DB rollback and HTTP checks are not substitutes.
