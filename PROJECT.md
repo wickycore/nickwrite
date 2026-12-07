@@ -54,3 +54,6 @@ Branded Open Graph preview, favicon, metadata, six static service landing pages,
 
 ## v0.20.0 student-first experience
 Homepage quick service and preferred-date presets, rotating illustrative support gallery (5.5 seconds, manual navigation, pause, visibility and reduced motion controls). Original UI document mockups are examples, not real student assignments or live customer records. Signed-in dashboard prioritizes new requests, service shortcuts, recent requests, unread notifications, documents and mobile bottom navigation. No schema changes, real customer material, new provider activation, tracking or commercial launch. Existing testing gates remain.
+
+## v0.21.0 customer journey reliability
+Explicit service links supersede stale saved intent, validated date and required request fields, preselected services skip the redundant first wizard step, confirmed submission returns a reference and document/chat shortcuts, focused document upload, mobile page menu, scoped loaded customer rows, reset filters on general navigation. Four new automated helper tests. No schema or provider changes. Full signed-in browser validation still pending.
