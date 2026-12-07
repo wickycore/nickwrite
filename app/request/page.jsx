@@ -1,0 +1,3 @@
+import GuestRequest from '../components/guest-request';
+export const metadata={title:'Request academic support — no account required | Nickwrite',robots:{index:false,follow:false}};
+export default function Page(){return <div className="site-v10 site-v11 guest-request-page"><header className="home-header"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><div className="header-actions"><a className="login-link" href="/account">Sign in (optional)</a></div></header><main><div className="testing-strip">Testing release · Use fictional information only · No paid bookings</div><GuestRequest/></main><footer className="direct-footer"><a href="/">← All services</a><div><a href="/privacy">Privacy notice</a><a href="/terms">Testing terms</a></div></footer></div>;}
