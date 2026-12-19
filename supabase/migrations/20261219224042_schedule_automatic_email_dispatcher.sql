@@ -1,0 +1,2 @@
+-- Invoke only when eligible queued work exists; delivery mode remains independently controlled.
+select cron.schedule('nickwrite-email-dispatcher','* * * * *',$cron$select nickwrite_private.invoke_email_dispatcher();$cron$);
