@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const original=readFileSync(new URL('./index.js',import.meta.url),'utf8');
+const token='a'.repeat(64);
+const source=original;
+const demo={job_id:'11111111-1111-1111-1111-111111111111',lease_token:'22222222-2222-2222-2222-222222222222',event_kind:'quote_offered',recipient_email:'customer@example.invalid',staff_recipient:false,request_reference:12,test_job:false};
+function fixture({jobs=[demo],providerStatus=201,providerBody={messageId:'mock-id'},providerThrows=false,finish=true,claimStatus=200,missingKey=false,modern=false}={}){
+ let handler,used=false;const calls=[];
+ runInNewContext(source,{crypto,TextEncoder,Uint8Array,AbortSignal,Response,Promise,Set,Deno:{serve:f=>handler=f,env:{get:k=>({SUPABASE_URL:'https://example.invalid',SUPABASE_SERVICE_ROLE_KEY:modern?null:'fake.jwt.token',SUPABASE_SECRET_KEYS:modern?'{"default":"sb_secret_fake"}':null,BREVO_API_KEY:missingKey?null:'fake-brevo'})[k]}},fetch:async(url,opts)=>{calls.push({url,opts});if(url.endsWith('nickwrite_consume_email_dispatch_nonce')){const ok=!used&&JSON.parse(opts.body).p_nonce===token;if(ok)used=true;return Response.json(ok);}if(url.endsWith('nickwrite_claim_email_batch'))return Response.json(jobs,{status:claimStatus});if(url.endsWith('nickwrite_finish_email_job'))return Response.json(finish);if(providerThrows)throw Error('network');return Response.json(providerBody,{status:providerStatus});}});
+ const send=async({secret=token,body=JSON.stringify({action:'dispatch'}),method='POST'}={})=>{const hdr=new Headers();if(secret)hdr.set('x-nickwrite-dispatch-nonce',secret);const res=await handler(new Request('https://example.invalid/dispatch',{method,headers:hdr,...(method==='POST'?{body}:{})}));return {status:res.status,body:await res.json()};};
+ const sends=()=>calls.filter(c=>c.url.startsWith('https://api.brevo.com'));
+ const finishes=()=>calls.filter(c=>c.url.endsWith('nickwrite_finish_email_job')).map(c=>JSON.parse(c.opts.body));
+ return {send,calls,sends,finishes};
+}
+test('authenticated dispatcher sends only claimed verified recipient, sets Reply-To, idempotency and no sandbox',async()=>{let f=fixture();const r=await f.send();assert.equal(r.status,200);assert.equal(r.body.sent,1);assert.equal(f.sends().length,1);const p=JSON.parse(f.sends()[0].opts.body);assert.deepEqual(p.to,[{email:demo.recipient_email}]);assert.equal(p.replyTo.email,'nickwritesupport@gmail.com');assert.equal(p.headers.idempotencyKey,demo.job_id);assert.equal(p.headers['X-Sib-Sandbox'],undefined);assert.match(p.textContent,/Request #12/);assert.equal(f.finishes()[0].p_outcome,'sent');assert.equal(f.finishes()[0].p_provider_id,'mock-id');});
+test('missing and malformed nonce fail without database; wrong valid-format nonce cannot claim',async()=>{for(const secret of [null,'short']){const f=fixture();assert.equal((await f.send({secret})).status,403);assert.equal(f.calls.length,0);}const f=fixture();assert.equal((await f.send({secret:'b'.repeat(64)})).status,403);assert.equal(f.calls.length,1);assert.equal(f.sends().length,0);});
+test('nonce replay cannot claim or send a second time',async()=>{const f=fixture();assert.equal((await f.send()).status,200);assert.equal((await f.send()).status,403);assert.equal(f.sends().length,1);});
+test('reject arbitrary body recipients and alternate actions',async()=>{const f=fixture();assert.equal((await f.send({body:JSON.stringify({action:'dispatch',to:'attacker@example.invalid'})})).status,400);assert.equal(f.calls.length,0);});
+test('reject non-POST',async()=>{const f=fixture();assert.equal((await f.send({method:'GET'})).status,405);assert.equal(f.calls.length,0);});
+test('no provider key means no claim',async()=>{const f=fixture({missingKey:true});assert.equal((await f.send()).status,503);assert.equal(f.calls.length,0);});
+test('empty queue no sends',async()=>{const f=fixture({jobs:[]});assert.equal((await f.send()).body.claimed,0);assert.equal(f.sends().length,0);});
+test('claim error no sends',async()=>{const f=fixture({claimStatus:401});assert.equal((await f.send()).status,502);assert.equal(f.sends().length,0);});
+test('oversized batch fails closed',async()=>{const f=fixture({jobs:Array(6).fill(demo)});assert.equal((await f.send()).status,502);assert.equal(f.sends().length,0);});
+test('rate limit retries with same ID',async()=>{const f=fixture({providerStatus:429});assert.equal((await f.send()).body.retry,1);assert.equal(f.finishes()[0].p_error,'provider_429');});
+test('network timeout marked uncertain, not retried',async()=>{const f=fixture({providerThrows:true});assert.equal((await f.send()).body.failed,1);assert.equal(f.finishes()[0].p_error,'provider_unavailable_delivery_unknown');assert.equal(f.finishes()[0].p_outcome,'failed');});
+test('provider 5xx not retried blindly',async()=>{const f=fixture({providerStatus:503});assert.equal((await f.send()).body.failed,1);assert.equal(f.finishes()[0].p_outcome,'failed');});
+test('provider response missing confirmation marked uncertain',async()=>{const f=fixture({providerBody:{}});assert.equal((await f.send()).body.failed,1);assert.equal(f.finishes()[0].p_error,'provider_confirmation_missing_delivery_unknown');});
+test('finish failure reported unrecorded without duplicate send',async()=>{const f=fixture({finish:false});const r=await f.send();assert.equal(r.status,502);assert.equal(r.body.unrecorded,1);assert.equal(f.sends().length,1);});
+test('admin-only event cannot be sent to non-admin job',async()=>{const f=fixture({jobs:[{...demo,event_kind:'guest_inquiry'}]});assert.equal((await f.send()).body.failed,1);assert.equal(f.sends().length,0);});
+test('scheduled test explicitly labeled and only staff job',async()=>{const f=fixture({jobs:[{...demo,event_kind:'guest_inquiry',staff_recipient:true,test_job:true,request_reference:null}]});assert.equal((await f.send()).body.sent,1);assert.match(JSON.parse(f.sends()[0].opts.body).subject,/^\[Automation test\]/);});
+test('modern backend key sent in apikey header, not bearer',async()=>{const f=fixture({modern:true});assert.equal((await f.send()).body.sent,1);assert.equal(f.calls[0].opts.headers.apikey,'sb_secret_fake');assert.equal(f.calls[0].opts.headers.Authorization,undefined);});
+test('all seven events render with no customer message contents',async()=>{for(const kind of ['new_request','guest_inquiry','quote_accepted','quote_declined','new_message','quote_offered','status_changed']){const f=fixture({jobs:[{...demo,event_kind:kind,staff_recipient:['new_request','guest_inquiry','quote_accepted','quote_declined'].includes(kind),body:'PRIVATE_CONTENT'}]});assert.equal((await f.send()).body.sent,1);assert.ok(!f.sends()[0].opts.body.includes('PRIVATE_CONTENT'));}});
