@@ -1,13 +1,24 @@
-// Sandbox only: service-role authorization, fixed test recipient, no customer queue mutations or real delivery.
+// Sandbox only: dedicated worker-secret authorization, fixed test recipient, no customer queue mutations or real delivery.
+// Deploy with verify_jwt=false: the handler authenticates every POST using NICKWRITE_WORKER_SECRET.
 const subjects={"new_request":"New customer request","new_message":"New conversation message","quote_offered":"Your quotation is ready","quote_accepted":"Customer accepted your quotation","quote_declined":"Customer declined your quotation","status_changed":"Your request has been updated","guest_inquiry":"New guest inquiry"};
 function payload(kind){
  if(!Object.prototype.hasOwnProperty.call(subjects,kind))throw new Error("Invalid event");
  return {sender:{name:"Nickwrite",email:"nickwritesupport@gmail.com"},to:[{email:"wickyme740@gmail.com"}],subject:"[Sandbox] "+subjects[kind],textContent:"Synthetic Nickwrite notification test. No customer information or payment details. Visit https://nickwrite.vercel.app/account for the portal.",headers:{"X-Sib-Sandbox":"drop"}};
 }
+async function authorized(supplied,expected){
+ if(typeof expected!=="string"||expected.length<32||expected.length>256||
+    typeof supplied!=="string"||supplied.length<32||supplied.length>256)return false;
+ const encoder=new TextEncoder();
+ const [a,b]=await Promise.all([crypto.subtle.digest("SHA-256",encoder.encode(supplied)),crypto.subtle.digest("SHA-256",encoder.encode(expected))]);
+ const x=new Uint8Array(a),y=new Uint8Array(b);
+ let diff=0;
+ for(let i=0;i<x.length;i++)diff|=x[i]^y[i];
+ return diff===0;
+}
 async function handle(req,env,fetcher){
  if(req.method!=="POST")return {status:405,body:{error:"method_not_allowed"}};
- const role=env("SUPABASE_SERVICE_ROLE_KEY");
- if(!role||req.headers.get("authorization")!=="Bearer "+role)return {status:403,body:{error:"forbidden"}};
+ const secret=env("NICKWRITE_WORKER_SECRET");
+ if(!await authorized(req.headers.get("x-nickwrite-worker-secret"),secret))return {status:403,body:{error:"forbidden"}};
  let data;try{data=await req.json()}catch{return {status:400,body:{error:"invalid_json"}}}
  if(!data||typeof data!=="object"||Array.isArray(data)||Object.keys(data).length!==1||typeof data.event!=="string"||!Object.prototype.hasOwnProperty.call(subjects,data.event))return {status:400,body:{error:"invalid_event"}};
  const key=env("BREVO_API_KEY");
