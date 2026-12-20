@@ -59,6 +59,8 @@ jobs:
                 // Exercise an actual form step, without making any account or inquiry.
                 try {
                   await page.goto(target+'/request',{waitUntil:'domcontentloaded'});
+                  // The date minimum is only set after React mounts and initializes the form.
+                  await page.locator('input[type="date"][min]').waitFor({state:'visible'});
                   await page.getByLabel('What do you need help with?').selectOption({label:'Statistics tutoring'});
                   await page.getByLabel('Academic level (optional)').selectOption({label:'Undergraduate'});
                   await page.getByLabel('What guidance do you need?').fill('FICTIONAL QA only: Explain a confidence interval. No booking or payment.');
