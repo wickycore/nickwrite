@@ -1,0 +1,77 @@
+name: Read-only mobile smoke check
+
+on:
+  push:
+    branches: [qa/mobile-smoke]
+    paths: ['.github/workflows/mobile-smoke.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install pinned Playwright
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Check public pages on phone-sized touch viewports
+        shell: bash
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          const target = 'https://nickwrite.vercel.app';
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const failures = [];
+            try {
+              for (const width of [320, 360, 390, 412, 768]) {
+                const context = await browser.newContext({viewport:{width,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+                // Read-only check: block all network writes, including REST writes, signup and guest submissions.
+                await context.route('**/*', route => ['GET','HEAD','OPTIONS'].includes(route.request().method()) ? route.continue() : route.abort());
+                const page = await context.newPage();
+                for (const [route, text] of [
+                  ['/', /academic|coursework/i], ['/request', /support|request/i],
+                  ['/account', /Welcome back/i], ['/track', /track|guest/i],
+                  ['/admin', /sign in required|unable to verify access/i]
+                ]) {
+                  try {
+                    const response = await page.goto(target+route,{waitUntil:'domcontentloaded',timeout:30000});
+                    assert.equal(response.status(),200);
+                    await page.getByRole('heading',{name:text}).first().waitFor({state:'visible',timeout:15000});
+                    const measurements = await page.evaluate(() => ({
+                      width:document.documentElement.clientWidth,
+                      scrollWidth:document.documentElement.scrollWidth,
+                      h1:[...document.querySelectorAll('h1,h2')].find(e=>e.getBoundingClientRect().width>0)?.textContent?.trim(),
+                      overflow:[...document.querySelectorAll('main *')].filter(e=>{
+                        const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+                        return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.position!=='absolute'&&r.right>document.documentElement.clientWidth+2;
+                      }).slice(0,6).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,80),right:Math.round(e.getBoundingClientRect().right)}))
+                    }));
+                    console.log(JSON.stringify({width,route,...measurements}));
+                    assert.ok(measurements.scrollWidth<=width+2,'Horizontal overflow: '+measurements.scrollWidth+'px at '+width+'px');
+                  } catch(e){failures.push({width,route,error:e.message});}
+                }
+                // Exercise an actual form step, without making any account or inquiry.
+                try {
+                  await page.goto(target+'/request',{waitUntil:'domcontentloaded'});
+                  const search=page.getByRole('searchbox',{name:/search academic services/i});
+                  await search.fill('Statistics tutoring');
+                  await page.getByRole('button',{name:'Statistics tutoring',exact:true}).click();
+                  const advance=page.getByRole('button',{name:/^continue/i}).first();
+                  await advance.click();
+                  await page.getByRole('heading',{name:/tell us|details|request/i}).first().waitFor({state:'visible'});
+                  const measure=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,text:document.body.innerText.slice(0,500)}));
+                  assert.ok(measure.scroll<=width+2, 'Request form overflow: '+measure.scroll);
+                  console.log(JSON.stringify({width,route:'/request',step:'selection and details',scroll:measure.scroll}));
+                } catch(e){failures.push({width,route:'/request form',error:e.message});}
+                await context.close();
+              }
+            } finally { await browser.close(); }
+            if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}
+            else console.log('PASS: 25 mobile page checks and 5 read-only request-form checks.');
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          NODE
