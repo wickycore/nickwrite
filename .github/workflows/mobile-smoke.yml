@@ -53,12 +53,7 @@ jobs:
                       }).slice(0,15).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,80),right:Math.round(e.getBoundingClientRect().right)}))
                     }), width);
                     console.log(JSON.stringify({width,route,...measurements}));
-                    if(route==='/' && width===320 && measurements.scrollWidth>width+2) {
-                      await page.addStyleTag({content:"@media(max-width:359px){.site-v10 .home-header{padding:12px 14px;gap:8px 12px;flex-wrap:wrap}.site-v10 .home-header .header-actions{margin-left:auto;gap:8px}.student-home .direct-hero{grid-template-columns:minmax(0,1fr)}.student-home .hero-copy{min-width:0;overflow-wrap:anywhere}.gallery-controls{gap:5px;flex-wrap:wrap}.gallery-dots button{width:16px}.direct-footer{overflow-wrap:anywhere}}"});
-                      const corrected = await page.evaluate(() => document.documentElement.scrollWidth);
-                      console.log(JSON.stringify({width,route,candidateCssScrollWidth:corrected}));
-                      assert.ok(corrected<=width+2,'Candidate mobile fix still overflows: '+corrected);
-                    } else assert.ok(measurements.scrollWidth<=width+2,'Horizontal overflow: '+measurements.scrollWidth+'px at '+width+'px');
+                    assert.ok(measurements.scrollWidth<=width+2,'Horizontal overflow: '+measurements.scrollWidth+'px at '+width+'px');
                   } catch(e){failures.push({width,route,error:e.message});}
                 }
                 // Exercise an actual form step, without making any account or inquiry.
