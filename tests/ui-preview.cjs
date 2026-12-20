@@ -1,0 +1,65 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const base='http://127.0.0.1:3000';
+const mockOrigin='https://nickwrite-ui-test.example.invalid';
+const fakeId='12345678-1234-4234-8234-123456789012';
+const requestId='23456789-2345-4345-8345-234567890123';
+const user={id:fakeId,aud:'authenticated',role:'authenticated',email:'fictional-ui-test@example.invalid',app_metadata:{provider:'email',providers:['email']},user_metadata:{},created_at:'2026-12-01T00:00:00Z',email_confirmed_at:'2026-12-01T00:00:00Z'};
+const fakeRow={id:requestId,request_number:1001,service:'tutoring',title:'Fictional statistics request',description:'QA only — no real customer information.',preferred_date:null,status:'submitted',created_at:'2026-12-01T00:00:00Z'};
+const encode=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+const expiry=Math.floor(Date.now()/1000)+3600;
+const session={access_token:encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:fakeId,role:'authenticated',aud:'authenticated',exp:expiry,iat:expiry-3600})+'.fictional',refresh_token:'fictional-mock-only',expires_at:expiry,expires_in:3600,token_type:'bearer',user};
+const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,HEAD,OPTIONS','content-type':'application/json','content-range':'0-0/1'};
+async function contextFor(browser,width,signedIn=false){
+ const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,isMobile:width<800,hasTouch:width<800});
+ // Never make a real backend request or send any external data. All mock traffic is intercepted.
+ await context.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(!['GET','HEAD','OPTIONS'].includes(req.method()))return route.abort();
+  if(url.origin===base)return route.continue();
+  if(url.origin!==mockOrigin)return route.abort();
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  if(req.method()==='HEAD')return route.fulfill({status:200,headers:{...headers,'content-range':'*/0'}});
+  let body=[];
+  if(url.pathname.endsWith('/auth/v1/user'))body=user;
+  else if(url.pathname.endsWith('/rest/v1/profiles'))body=[{display_name:'Alex Morgan'}];
+  else if(url.pathname.endsWith('/rest/v1/support_requests'))body=[fakeRow];
+  return route.fulfill({status:200,headers,json:body});
+ });
+ if(signedIn)await context.addInitScript(({session,key,base})=>{if(location.origin===base)localStorage.setItem(key,JSON.stringify(session));},{session,key:'sb-nickwrite-ui-test-auth-token',base});
+ return context;
+}
+async function fits(page,width,label){const actual=await page.evaluate(()=>document.documentElement.scrollWidth);assert.ok(actual<=width+2,label+' overflows at '+width+': '+actual);console.log('PASS '+width+'px '+label);}
+async function go(page,path){const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);}
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+  for(const width of [320,390,768,1440]){
+   const c=await contextFor(browser,width),page=await c.newPage();page.setDefaultTimeout(15000);
+   await go(page,'/');await page.getByRole('heading',{name:/Academic support, made personal/i}).waitFor();assert.equal(await page.locator('.nw32-category').count(),6);await fits(page,width,'home');
+   await go(page,'/services?category=stem');await page.getByRole('heading',{name:'Academic support services.'}).waitFor();assert.equal(await page.getByLabel('Category',{exact:true}).inputValue(),'stem');await page.getByRole('link',{name:/Statistics tutoring/}).click();
+   await page.locator('.nw32-inquiry-card[data-ready="true"]').waitFor();assert.equal(await page.getByLabel('What do you need help with?').inputValue(),'statistics');await fits(page,width,'catalog to preselected inquiry');
+   await page.getByLabel('Academic level (optional)').selectOption({label:'Undergraduate'});
+   await page.getByRole('button',{name:'Continue',exact:true}).click();
+   await page.getByLabel('What guidance do you need?').fill('Fictional QA: Explain confidence intervals.');
+   await page.getByRole('checkbox').check();await fits(page,width,'inquiry details');
+   await page.getByRole('button',{name:/Continue as guest/}).click();
+   await page.getByText(/Fictional QA: Explain confidence intervals/).first().waitFor();await fits(page,width,'inquiry review');
+   await page.getByRole('button',{name:'Edit details'}).click();assert.equal(await page.getByLabel('What guidance do you need?').inputValue(),'Fictional QA: Explain confidence intervals.');await page.getByRole('button',{name:'Back',exact:true}).click();assert.equal(await page.getByLabel('What do you need help with?').inputValue(),'statistics');await fits(page,width,'inquiry back/edit');
+   await go(page,'/account');await page.getByRole('heading',{name:'Welcome back.'}).waitFor();await fits(page,width,'sign in');
+   await go(page,'/track');await page.getByRole('heading',{name:/Track your guest inquiry/}).waitFor();await fits(page,width,'guest tracking');
+   await go(page,'/admin');await page.getByRole('heading',{name:/Sign in required|Unable to verify access/}).waitFor();await fits(page,width,'restricted admin');
+   await c.close();
+   const signed=await contextFor(browser,width,true),dash=await signed.newPage();dash.setDefaultTimeout(15000);
+   await go(dash,'/account');await dash.getByRole('heading',{name:/Welcome back, Alex Morgan!/}).waitFor();await dash.getByRole('heading',{name:'Fictional statistics request'}).waitFor();await fits(dash,width,'mock signed-in dashboard');
+   if(width<=700)await dash.getByLabel('Choose dashboard page').selectOption('new');
+   else await dash.locator('.nw32-sidebar').getByRole('button',{name:/New request/}).click();
+   await dash.getByRole('heading',{name:'New support request'}).waitFor();await dash.getByLabel('What do you need help with?').selectOption('statistics');await dash.getByRole('button',{name:/Continue/}).click();
+   await dash.getByLabel('Subject / request title').fill('QA only');
+   await dash.getByLabel('What guidance or feedback do you need?').fill('Fictional details for UI review');
+   await dash.getByRole('button',{name:/Review request/}).click();await dash.getByRole('heading',{name:'Review your request'}).waitFor();await fits(dash,width,'mock signed-in request review');
+   await signed.close();
+  }
+ }finally{await browser.close();}
+ console.log('PASS: 40 responsive and navigation checks (4 viewports, public and mocked customer). No real accounts or writes.');
+})().catch(error=>{console.error(error);process.exitCode=1});

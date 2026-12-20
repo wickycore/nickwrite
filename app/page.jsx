@@ -1,28 +1,58 @@
-export const metadata={alternates:{canonical:'https://nickwrite.vercel.app'}};
 import GuestChat from './components/guest-chat';
-import QuickStart from './components/quick-start';
 import SampleGallery from './components/sample-gallery';
-import ServiceCatalog from './components/service-catalog';
-import {guestLink} from '../lib/guest-request.mjs';
+import PublicHeader from './components/public-header';
+export const metadata={alternates:{canonical:'https://nickwrite.vercel.app'}};
 const whatsapp='https://wa.me/17787445160?text=Hi%21%20I%20need%20help%20with%20my%20coursework.';
-const services=[
- {icon:'paper',title:'Research papers & essays',desc:'Research planning, outlines, draft feedback and proofreading.',id:'research_guidance'},
- {icon:'project',title:'Projects & coursework',desc:'Step-by-step guidance, concept explanations and project planning.',id:'tutoring'},
- {icon:'quiz',title:'Quiz & exam preparation',desc:'Practice questions, revision and help understanding difficult topics.',id:'study_preparation'},
- {icon:'lab',title:'Lab reports',desc:'Understand your results, structure your report and review your draft.',id:'writing_editing'},
- {icon:'slides',title:'Presentations',desc:'Organize your ideas, refine your slides and practice your delivery.',id:'presentation_coaching'},
- {icon:'book',title:'Editing & citations',desc:'Grammar, clarity, APA, MLA and formatting support.',id:'citation_formatting'}
+const categories=[
+ {name:'Coursework & tutoring',desc:'Projects, study preparation and subject guidance.',group:'coursework',tone:'blue'},
+ {name:'Writing & research',desc:'Essays, research papers and draft feedback.',group:'writing',tone:'sand'},
+ {name:'Dissertations & PhD',desc:'Proposal, methodology and defense support.',group:'doctoral',tone:'violet'},
+ {name:'STEM & data',desc:'Programming, labs, mathematics and statistics.',group:'stem',tone:'teal'},
+ {name:'Presentations',desc:'Slides, posters and delivery coaching.',group:'presentation',tone:'rose'},
+ {name:'Explore all services',desc:'Healthcare, business, editing and more.',group:'all',tone:'ink'}
 ];
-const quickChoices=[{title:'Research papers',id:'research_guidance',topic:'research-paper'},{title:'Essays',id:'writing_editing',topic:'essay-feedback'},{title:'Projects',id:'tutoring',topic:'project'},{title:'Quiz preparation',id:'study_preparation',topic:'quiz'},{title:'Lab reports',id:'writing_editing',topic:'lab'},{title:'Presentations',id:'presentation_coaching',topic:'slides'},{title:'Coursework',id:'tutoring',topic:'coursework'},{title:'Proofreading',id:'citation_formatting',topic:'citation'},{title:'Dissertation guidance',id:'research_guidance',topic:'dissertation'},{title:'Thesis support',id:'research_guidance',topic:'thesis'},{title:'PhD research',id:'research_guidance',topic:'phd-research'},{title:'Other support',id:'tutoring',topic:'custom-support'}];
-const serviceRoutes={"research_guidance":"research-papers","tutoring":"coursework","study_preparation":"quiz-preparation","writing_editing":"lab-reports","presentation_coaching":"presentations","citation_formatting":"editing"};
-const paths={paper:'M8 4h8l4 4v12H4V4h4M14 4v6h6M8 13h8M8 17h6',project:'M3 7h18v13H3zM3 7V4h7l2 3M7 12h10M7 16h5',quiz:'M9 4h6l1 2h4v15H4V6h4l1-2M8 11l2 2 5-5M8 17h8',lab:'M9 3h6M10 3v7L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M8 15h8',slides:'M3 4h18v13H3zM12 17v4M8 21h8M7 13l4-4 3 2 3-4',book:'M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1v15',chat:'M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5zM8 12h.01M12 12h.01M16 12h.01'};
-function Icon({name}){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;}
-export default function Home(){return <div className="site-v10 site-v11 student-home"><header className="home-header"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><nav aria-label="Main navigation"><a href="#services">Services</a><a href="/research">PhD &amp; research</a><a href="#process">How it works</a><a href="#faq">FAQs</a></nav><div className="header-actions"><a href="/account" className="login-link">Sign in</a><a className="button" href="/request">Request help</a></div></header><main><div className="testing-strip">Testing release · Please use test information only · No paid bookings</div>
-<section className="direct-hero"><div className="hero-copy"><p className="hero-kicker"><span/> ACADEMIC SUPPORT, MADE SIMPLE</p><h1>Need help with<br/><em>your coursework?</em></h1><p className="lead">From coursework and lab reports to dissertations, theses and PhD research. Get academic guidance, personalized support and a clear quotation.</p><div className="hero-buttons"><a className="button" href="/request">Get a quotation — no account needed <span aria-hidden="true">→</span></a><a className="wa-button" href={whatsapp} target="_blank" rel="noopener noreferrer"><Icon name="chat"/> WhatsApp us</a></div><div className="hero-notes"><span>✓ Individual &amp; group support</span><span>✓ No account required</span><span>✓ Direct communication</span></div></div>
-<div className="hero-chooser"><div className="chooser-top"><span className="chooser-icon"><Icon name="paper"/></span><div><small>LET'S GET STARTED</small><h2>What do you need help with?</h2></div></div><QuickStart services={quickChoices}/><div className="chooser-foot"><Icon name="chat"/><span>Not sure where to start? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></span></div></div><div className="hero-gallery"><SampleGallery compact/></div></section>
-<section className="section research-feature"><div><p className="eyebrow">POSTGRADUATE &amp; DOCTORAL SUPPORT</p><h2>From proposal to defense.</h2><p>Dissertation guidance, thesis feedback, research methods, ethics, data analysis and viva preparation.</p><a className="button" href="/research">Explore research support →</a></div><div className="research-feature-links">{[['Dissertation','dissertation'],['Master’s thesis','thesis'],['PhD research','phd-research'],['Methodology','methodology'],['Data analysis','quantitative-analysis'],['Viva & defense','defense']].map(([title,id])=><a key={id} href={guestLink(id)}>{title}<span>→</span></a>)}</div></section><div className="direct-band"><span><b>01</b> Tell us what you need</span><span><b>02</b> Get a personalized quote</span><span><b>03</b> Receive guidance &amp; feedback</span></div>
-<section className="section direct-services" id="services"><p className="eyebrow">EXPLORE OUR SERVICES</p><h2>Academic support at every level.</h2><p>Find your specific subject or research need, then request personalized guidance.</p><ServiceCatalog/></section>
-<section className="section soft direct-process" id="process"><p className="eyebrow">HOW IT WORKS</p><h2>Three simple steps.</h2><div className="cards">{[['Submit your request','Tell us your subject, what you need help understanding and your preferred date.'],['Discuss your quote','We agree on the scope and price for your support.'],['Get academic support','Work through concepts, develop your own ideas and improve your draft with feedback.']].map(([t,d],i)=><article key={t}><b className="number">{i+1}</b><h3>{t}</h3><p>{d}</p></article>)}</div></section>
-<section className="section help-split"><div><p className="eyebrow">REAL SUPPORT, CLEAR EXPECTATIONS</p><h2>Your work. Your progress.</h2><p>Know what support you are getting before you agree to a quote. Keep the discussion, attachments and quotation together in one request.</p><a className="button" href="/request">Start a request →</a></div><div className="support-sample"><small>EXAMPLE · REQUEST WORKSPACE</small><h3>Biology lab report guidance</h3><div className="sample-row"><span>Request received</span><b>✓</b></div><div className="sample-row"><span>Discuss requirements</span><b>02</b></div><div className="sample-row"><span>Review quotation</span><b>03</b></div><div className="sample-row"><span>Guidance &amp; feedback</span><b>04</b></div></div></section><section className="section faq" id="faq"><p className="eyebrow">QUESTIONS?</p><h2>Before you get started.</h2>{[['How much does support cost?','Pricing depends on the subject, the type of support and the time required. A quotation is agreed before any paid service.'],['Can I get help preparing for a deadline?','Share your preferred date and we can discuss a suitable plan for guidance and feedback.'],['Can you complete my graded assignment or quiz?','No. Nickwrite provides tutoring, explanations, research guidance and feedback on your own work.'],['Can I contact you without an account?','Yes. Prepare a quotation inquiry without signing in and send it by website chat or WhatsApp. Create an account later if you want a full request workspace.'],['Can I make a payment?','Not yet. The website is in testing mode and paid bookings are disabled.']].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
-<section className="cta direct-cta"><h2>Don't let deadlines pile up.</h2><p>Reach out early. Tell us what you're working on and what you need help with.</p><div className="hero-buttons"><a className="button" href="/request">Start a request →</a><a className="wa-button" href={whatsapp} target="_blank" rel="noopener noreferrer"><Icon name="chat"/> WhatsApp +1 778 744 5160</a></div><small>Testing release — please use test information only. Paid bookings are disabled.</small></section></main>
-<footer className="direct-footer"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><div><a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp: +1 778 744 5160</a><div className="policy-links"><a href="/track">Track guest inquiry</a><a href="/privacy">Privacy notice</a><a href="/terms">Testing terms</a></div><small>© 2026 Nickwrite · Testing release v0.31.0</small></div></footer><GuestChat/></div>;}
+const faq=[
+ ['How much does support cost?','Pricing depends on the subject, type of support and time required. We agree on a quotation before any paid service.'],
+ ['Can I get help with a deadline?','Share your preferred date so we can discuss a suitable plan for guidance and feedback.'],
+ ['Can you complete my graded assignment or quiz?','No. Nickwrite offers tutoring, explanations, research guidance and constructive feedback on your own work.'],
+ ['Do I need an account?','No. You can prepare a quotation inquiry and send it by website chat or WhatsApp. Create an account later if you want a full workspace.'],
+ ['Can I make a payment?','Not yet. Nickwrite is in testing mode and paid bookings are disabled.']
+];
+export default function Home(){
+ return <div className="site-v10 site-v11 nw32 nw32-home">
+  <PublicHeader/>
+  <main>
+   <div className="testing-strip">Testing release · Use fictional information only · No paid bookings</div>
+   <section className="nw32-hero" aria-labelledby="home-heading">
+    <div className="nw32-hero-inner">
+     <h1 id="home-heading">Academic support,<br/><em>made personal.</em></h1>
+     <p>Expert guidance for your coursework, projects and research. Get the clarity you need to move forward with your own work.</p>
+     <a className="button nw32-primary" href="/request">Get academic help <span aria-hidden="true">→</span></a>
+     <small>No account required · Request a quotation</small>
+    </div>
+   </section>
+   <section className="nw32-section nw32-services" id="services" aria-labelledby="services-heading">
+    <div className="nw32-section-heading"><div><h2 id="services-heading">How can we help?</h2><p>Find the right support for your subject.</p></div><a className="nw32-link" href="/services">View all services <span aria-hidden="true">→</span></a></div>
+    <div className="nw32-category-grid">{categories.map(({name,desc,group,tone})=><a key={group} className={'nw32-category tone-'+tone} href={group==='all'?'/services':'/services?category='+group}><div className="nw32-category-content"><h3>{name}</h3><p>{desc}</p></div><span className="nw32-category-arrow" aria-hidden="true">↗</span></a>)}</div>
+   </section>
+   <section className="nw32-section nw32-process" id="process" aria-labelledby="process-heading">
+    <h2 id="process-heading">A simple way to get support.</h2>
+    <div className="nw32-process-grid">
+      <article><span className="nw32-process-step">1</span><h3>Tell us what you need</h3><p>Choose a subject and share the guidance you need.</p></article>
+      <article><span className="nw32-process-step">2</span><h3>Discuss your quotation</h3><p>Agree on the scope and price before booking.</p></article>
+      <article><span className="nw32-process-step">3</span><h3>Get personalized guidance</h3><p>Learn, develop your ideas and improve your own work.</p></article>
+    </div>
+   </section>
+   <section className="nw32-section nw32-research" aria-labelledby="research-heading">
+     <div><h2 id="research-heading">From proposal to defense.</h2><p>Dedicated support for master's and doctoral researchers, from research planning to methodology, analysis and viva preparation.</p><a className="nw32-link" href="/research">Explore research support <span aria-hidden="true">→</span></a></div>
+     <div className="nw32-example"><SampleGallery compact/></div>
+   </section>
+   <section className="nw32-section nw32-faq" id="faq" aria-labelledby="faq-heading">
+    <div><h2 id="faq-heading">Questions?</h2><p>Everything you need to get started.</p></div><div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+   </section>
+   <section className="nw32-contact"><div><h2>Need to speak with us?</h2><p>Ask a question about your learning needs.</p></div><div className="nw32-contact-actions"><a className="button" href="/request">Start an inquiry</a><a className="nw32-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us ↗</a></div></section>
+  </main>
+  <footer className="nw32-footer"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><div><a href="/services">Services</a><a href="/track">Track inquiry</a><a href="/privacy">Privacy</a><a href="/terms">Testing terms</a></div><small>© 2026 Nickwrite · v0.32.0</small></footer>
+  <GuestChat/>
+ </div>;
+}
