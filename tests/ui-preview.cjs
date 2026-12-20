@@ -37,7 +37,7 @@ async function go(page,path){const response=await page.goto(base+path,{waitUntil
   for(const width of [320,390,768,1440]){
    const c=await contextFor(browser,width),page=await c.newPage();page.setDefaultTimeout(15000);
    await go(page,'/');await page.getByRole('heading',{name:/Academic support, made personal/i}).waitFor();assert.equal(await page.locator('.nw32-category').count(),6);await fits(page,width,'home');
-   await go(page,'/services?category=stem');await page.getByRole('heading',{name:'Academic support services.'}).waitFor();assert.equal(await page.getByLabel('Category',{exact:true}).inputValue(),'stem');await page.getByRole('link',{name:/Statistics tutoring/}).click();
+   await go(page,'/services?category=stem');await page.getByRole('heading',{name:'Academic support services.'}).waitFor();assert.equal(await page.locator('.catalog-controls select').inputValue(),'stem');await fits(page,width,'service directory');await page.getByRole('link',{name:/Statistics tutoring/}).click();
    await page.locator('.nw32-inquiry-card[data-ready="true"]').waitFor();assert.equal(await page.getByLabel('What do you need help with?').inputValue(),'statistics');await fits(page,width,'catalog to preselected inquiry');
    await page.getByLabel('Academic level (optional)').selectOption({label:'Undergraduate'});
    await page.getByRole('button',{name:'Continue',exact:true}).click();
@@ -52,7 +52,7 @@ async function go(page,path){const response=await page.goto(base+path,{waitUntil
    await c.close();
    const signed=await contextFor(browser,width,true),dash=await signed.newPage();dash.setDefaultTimeout(15000);
    await go(dash,'/account');await dash.getByRole('heading',{name:/Welcome back, Alex Morgan!/}).waitFor();await dash.getByRole('heading',{name:'Fictional statistics request'}).waitFor();await fits(dash,width,'mock signed-in dashboard');
-   if(width<=700)await dash.getByLabel('Choose dashboard page').selectOption('new');
+   if(width<=700)await dash.locator('.mobile-page-menu select').selectOption('new');
    else await dash.locator('.nw32-sidebar').getByRole('button',{name:/New request/}).click();
    await dash.getByRole('heading',{name:'New support request'}).waitFor();await dash.getByLabel('What do you need help with?').selectOption('statistics');await dash.getByRole('button',{name:/Continue/}).click();
    await dash.getByLabel('Subject / request title').fill('QA only');
@@ -61,5 +61,5 @@ async function go(page,path){const response=await page.goto(base+path,{waitUntil
    await signed.close();
   }
  }finally{await browser.close();}
- console.log('PASS: 40 responsive and navigation checks (4 viewports, public and mocked customer). No real accounts or writes.');
+ console.log('PASS: 44 responsive and navigation checks (4 viewports, public and mocked customer). No real accounts or writes.');
 })().catch(error=>{console.error(error);process.exitCode=1});
