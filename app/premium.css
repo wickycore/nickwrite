@@ -386,3 +386,6 @@ body:has(.portal-v32){background:#f8f7f3}
  .portal-v32 .nw34-more-links{grid-template-columns:1fr}
  .portal-v32 .nw32-metrics small{font-size:10px}
 }
+
+.nw34-mobile-link{display:none}
+@media(max-width:700px){.nw34-desktop-link{display:none}.nw34-mobile-link{display:inline}.nw32-account-header,.nw34-admin-header{flex-wrap:nowrap}.portal-v32 .nw34-more-links{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-v32 .nw34-more-links>button{font-size:12px;padding:8px;gap:5px;min-height:56px;overflow-wrap:anywhere}}

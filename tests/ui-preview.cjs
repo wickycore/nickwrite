@@ -98,7 +98,7 @@ async function go(page,path){const response=await page.goto(base+path,{waitUntil
    assert.equal(await dash.locator('input[name="title"]').inputValue(),'Fictional details for UI review');
    await fits(dash,width,'mock signed-in request review');
    await signed.close();
-   if(width<=700){const staff=await contextFor(browser,width,true,true),ap=await staff.newPage();ap.setDefaultTimeout(15000);await go(ap,'/admin');await ap.getByRole('heading',{name:'Command center'}).waitFor();await fits(ap,width,'mock signed-in admin');await ap.getByLabel('Admin workspace',{exact:true}).selectOption('requests');await ap.getByRole('heading',{name:'Manage requests'}).waitFor();await ap.getByRole('heading',{name:fakeRow.title}).waitFor();await fits(ap,width,'mock admin request details');await staff.close();}
+   if(width<=700){const staff=await contextFor(browser,width,true,true),ap=await staff.newPage();ap.setDefaultTimeout(15000);await go(ap,'/admin');await ap.getByRole('heading',{name:'Command center'}).waitFor();await fits(ap,width,'mock signed-in admin');await ap.locator('.nw34-admin-menu select').selectOption('requests');await ap.getByRole('heading',{name:'Manage requests'}).waitFor();await ap.getByRole('heading',{name:fakeRow.title}).waitFor();await fits(ap,width,'mock admin request details');await staff.close();}
   }
  }finally{await browser.close();}
  console.log('PASS: mobile and desktop responsive/navigation checks, including public, mocked customer and mocked admin. No real accounts or writes.');
