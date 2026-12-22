@@ -53,6 +53,6 @@ export default function Home(){
    </section>
    <section className="nw32-contact"><div><h2>Need to speak with us?</h2><p>Ask a question about your learning needs.</p></div><div className="nw32-contact-actions"><a className="button" href="/request">Start an inquiry</a><a className="nw32-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us ↗</a></div></section>
   </main>
-  <footer className="nw32-footer"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><div><a href="/services">Services</a><a href="/track">Track inquiry</a><a href="/privacy">Privacy</a><a href="/terms">Testing terms</a></div><small>© 2026 Nickwrite · v0.34.0</small></footer>
+  <footer className="nw32-footer"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><div><a href="/services">Services</a><a href="/track">Track inquiry</a><a href="/privacy">Privacy</a><a href="/terms">Testing terms</a></div><small>© 2026 Nickwrite · v0.35.0</small></footer>
  </div>;
 }

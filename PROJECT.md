@@ -78,3 +78,6 @@ v0.27 same-tab guest tracking with server-confirmed reference, status and expiry
 
 ## v0.31 launch controls
 Staff-only retention preview and explicit cleanup for up to 50 unclaimed guest conversations expired more than 30 days. No automatic deletion; claimed archives, active chats and formal requests excluded. Rollback SQL test passed. Commercial launch remains gated. Auth, CAPTCHA, trusted IP gateway, SMTP, sandbox checkout and plan selection require further setup. No real records deleted or paid services activated.
+
+## v0.35 access and operations testing
+Guided automated receptionist, clearly labeled non-model intake; optional subject, academic level, date and learning goal produce a user-reviewed message draft. New guest inquiries have seven-day access; explicit private 256-bit access-code reveal/copy and restore across tabs/devices, with invalid/expired code rejected and old tab/session compatibility. Existing expiry dates unchanged. Service-role-only email claim v2 adds scoped guest/request identifiers to existing lease logic; admin-only deep links, references and safe sign-in return. No public bearer tokens in email links or URLs. No paid features, model provider calls, payment enablement, or commercial launch. Guest abuse and retention gates remain.

@@ -34,6 +34,6 @@ export default function GuestRequest({compact=false}){
     </form>
    </>}
   </div>
-  {!compact&&<div className="nw32-inquiry-foot"><p>Use fictional information during testing. Website chat access expires after 24 hours in the original browser tab.</p><a className="nw32-link" href="/track">Track an existing inquiry →</a></div>}
+  {!compact&&<div className="nw32-inquiry-foot"><p>Use fictional information during testing. New website inquiries have up to 7 days of access. Save the private access code if you want to return on another device.</p><a className="nw32-link" href="/track">Track an existing inquiry →</a></div>}
  </section>;
 }

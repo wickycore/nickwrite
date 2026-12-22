@@ -9,6 +9,7 @@ import BillingPanel from '../components/billing-panel';
 import ProfilePanel from '../components/profile-panel';
 import RequestStudio from '../components/request-studio';
 import GuestArchive from '../components/guest-archive';
+import {validRecordId} from '../../lib/guest-resume.mjs';
 import {requestIntent,requestFields,localDate} from '../../lib/customer-journey.mjs';
 import NotificationsPanel,{useNotificationCount} from '../components/notifications-panel';
 import {RequestReference,reference} from '../components/request-activity';
@@ -26,6 +27,7 @@ useEffect(()=>{const query=new URLSearchParams(window.location.search);let saved
 useEffect(()=>{let active=true;const c=getClient();if(!c){setNotice('Portal configuration is not available in this environment.');setReady(true);return;}setDb(c);
 const {data:{subscription}}=c.auth.onAuthStateChange((event,session)=>{if(!active)return;if(event==='PASSWORD_RECOVERY')setMode('recover');if(event==='SIGNED_OUT'){setUser(null);setRows([]);setMode('login');}else if(session?.user){setUser(session.user);}else if(event==='INITIAL_SESSION'){setUser(null);}setReady(true);});
 return()=>{active=false;subscription.unsubscribe();};},[]);
+useEffect(()=>{if(!ready||!user)return;const q=new URLSearchParams(window.location.search),g=validRecordId(q.get('staff_guest')),r=validRecordId(q.get('staff_request'));if(g||r)window.location.replace('/admin?'+(g?'guest='+g:'request='+r));},[ready,user]);
 const uid=user?.id;const rows=uid&&rowOwner===uid?rawRows:[];const setRows=setRawRows;const notificationCount=useNotificationCount(db,uid);const receipt=created?.uid===uid?created:null;const activeWorkspace=workspace?.uid===uid?workspace:null;const workspaceRow=activeWorkspace?rows.find(r=>r.id===activeWorkspace.id):null;const greeting=uid&&profile?.uid===uid&&profile?.name?'Welcome back, '+profile.name+'!':'Welcome back!';
 useEffect(()=>{if(!db||!uid)return;let active=true;db.from('profiles').select('display_name').eq('id',uid).maybeSingle().then(({data,error})=>{if(active&&!error)setProfile({uid,name:(data?.display_name??'').trim().slice(0,100)});},()=>{});return()=>{active=false;};},[db,uid,profileRevision]);
 function focusMobileHeading(){if(typeof window!=='undefined'&&window.matchMedia('(max-width: 700px)').matches)requestAnimationFrame(()=>{window.scrollTo({top:0,behavior:'instant'});dashboardHeading.current?.focus({preventScroll:true});});}
