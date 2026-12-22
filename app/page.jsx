@@ -26,7 +26,7 @@ export default function Home(){
    <section className="nw33-hero" aria-labelledby="home-heading">
     <div className="nw33-hero-copy">
      <h1 id="home-heading">Academic support,<br/><em>made personal.</em></h1>
-     <p>Make sense of complex coursework, strengthen your writing and move your research forward with personalized academic guidance.</p>
+     <p className="nw34-desktop-lead">Make sense of complex coursework, strengthen your writing and move your research forward with personalized academic guidance.</p><p className="nw34-mobile-lead">Personalized guidance for coursework, writing and research.</p>
      <div className="nw33-hero-links"><a href="/services">Explore support services <span aria-hidden="true">↗</span></a><a href="/track">Track an inquiry <span aria-hidden="true">→</span></a></div>
      <div className="nw33-trust"><span>✓ Your own words</span><span>✓ Personal guidance</span><span>✓ Clear quotations</span></div>
     </div>
@@ -53,6 +53,6 @@ export default function Home(){
    </section>
    <section className="nw32-contact"><div><h2>Need to speak with us?</h2><p>Ask a question about your learning needs.</p></div><div className="nw32-contact-actions"><a className="button" href="/request">Start an inquiry</a><a className="nw32-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us ↗</a></div></section>
   </main>
-  <footer className="nw32-footer"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><div><a href="/services">Services</a><a href="/track">Track inquiry</a><a href="/privacy">Privacy</a><a href="/terms">Testing terms</a></div><small>© 2026 Nickwrite · v0.33.0</small></footer>
+  <footer className="nw32-footer"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><div><a href="/services">Services</a><a href="/track">Track inquiry</a><a href="/privacy">Privacy</a><a href="/terms">Testing terms</a></div><small>© 2026 Nickwrite · v0.34.0</small></footer>
  </div>;
 }
