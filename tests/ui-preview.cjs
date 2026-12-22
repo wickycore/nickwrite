@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const base='http://127.0.0.1:3000';
+const base=process.env.NICKWRITE_UI_BASE||'http://127.0.0.1:3000';
 const mockOrigin='https://nickwrite-ui-test.example.invalid';
 const fakeId='12345678-1234-4234-8234-123456789012';
 const requestId='23456789-2345-4345-8345-234567890123';
@@ -32,20 +32,25 @@ async function contextFor(browser,width,signedIn=false){
 async function fits(page,width,label){const actual=await page.evaluate(()=>document.documentElement.scrollWidth);assert.ok(actual<=width+2,label+' overflows at '+width+': '+actual);console.log('PASS '+width+'px '+label);}
 async function go(page,path){const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);}
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  try{
   for(const width of [320,390,768,1440]){
    const c=await contextFor(browser,width),page=await c.newPage();page.setDefaultTimeout(15000);
    await go(page,'/');await page.getByRole('heading',{name:/Academic support, made personal/i}).waitFor();assert.equal(await page.locator('.nw32-category').count(),6);await fits(page,width,'home');
+   await page.locator('.nw32-inquiry-card[data-ready="true"]').waitFor();
+   await page.getByLabel('Describe your request').fill('Fictional QA: Explain confidence intervals.');
+   await page.getByRole('checkbox').check();
+   await page.getByRole('button',{name:/Review inquiry/}).click();
+   await page.getByRole('heading',{name:'Review your inquiry'}).waitFor();assert.ok((await page.locator('.guest-summary').textContent()).includes('Custom academic guidance'));await fits(page,width,'home free-text review');
+   await page.getByRole('button',{name:'Edit details'}).click();assert.equal(await page.getByLabel('Describe your request').inputValue(),'Fictional QA: Explain confidence intervals.');
    await go(page,'/services?category=stem');await page.getByRole('heading',{name:'Academic support services.'}).waitFor();assert.equal(await page.locator('.catalog-controls select').inputValue(),'stem');await fits(page,width,'service directory');await page.getByRole('link',{name:/Statistics tutoring/}).click();
-   await page.locator('.nw32-inquiry-card[data-ready="true"]').waitFor();assert.equal(await page.getByLabel('What do you need help with?').inputValue(),'statistics');await fits(page,width,'catalog to preselected inquiry');
+   await page.locator('.nw32-inquiry-card[data-ready="true"]').waitFor();await page.locator('.nw33-optional summary').click();assert.equal(await page.getByLabel('Support type (optional)').inputValue(),'statistics');await fits(page,width,'catalog to preselected inquiry');
    await page.getByLabel('Academic level (optional)').selectOption({label:'Undergraduate'});
-   await page.getByRole('button',{name:'Continue',exact:true}).click();
-   await page.getByLabel('What guidance do you need?').fill('Fictional QA: Explain confidence intervals.');
+   await page.getByLabel('Describe your request').fill('Fictional QA: Explain confidence intervals.');
    await page.getByRole('checkbox').check();await fits(page,width,'inquiry details');
-   await page.getByRole('button',{name:/Continue as guest/}).click();
-   await page.getByText(/Fictional QA: Explain confidence intervals/).first().waitFor();await fits(page,width,'inquiry review');
-   await page.getByRole('button',{name:'Edit details'}).click();assert.equal(await page.getByLabel('What guidance do you need?').inputValue(),'Fictional QA: Explain confidence intervals.');await page.getByRole('button',{name:'Back',exact:true}).click();assert.equal(await page.getByLabel('What do you need help with?').inputValue(),'statistics');await fits(page,width,'inquiry back/edit');
+   await page.getByRole('button',{name:/Review inquiry/}).click();
+   await page.getByText(/Fictional QA: Explain confidence intervals/).first().waitFor();assert.ok((await page.locator('.guest-summary').textContent()).includes('Statistics tutoring'));await fits(page,width,'inquiry review');
+   await page.getByRole('button',{name:'Edit details'}).click();assert.equal(await page.getByLabel('Describe your request').inputValue(),'Fictional QA: Explain confidence intervals.');await fits(page,width,'inquiry edit');
    await go(page,'/account');await page.getByRole('heading',{name:'Welcome back.'}).waitFor();await fits(page,width,'sign in');
    await go(page,'/track');await page.getByRole('heading',{name:/Track your guest inquiry/}).waitFor();await fits(page,width,'guest tracking');
    await go(page,'/admin');await page.getByRole('heading',{name:/Sign in required|Unable to verify access/}).waitFor();await fits(page,width,'restricted admin');
@@ -54,12 +59,16 @@ async function go(page,path){const response=await page.goto(base+path,{waitUntil
    await go(dash,'/account');await dash.getByRole('heading',{name:/Welcome back, Alex Morgan!/}).waitFor();await dash.getByRole('heading',{name:'Fictional statistics request'}).waitFor();await fits(dash,width,'mock signed-in dashboard');
    if(width<=700)await dash.locator('.mobile-page-menu select').selectOption('new');
    else await dash.locator('.nw32-sidebar').getByRole('button',{name:/New request/}).click();
-   await dash.getByRole('heading',{name:'New support request'}).waitFor();await dash.getByLabel('What do you need help with?').selectOption('statistics');await dash.getByRole('button',{name:/Continue/}).click();
-   await dash.getByLabel('Subject / request title').fill('QA only');
-   await dash.getByLabel('What guidance or feedback do you need?').fill('Fictional details for UI review');
-   await dash.getByRole('button',{name:/Review request/}).click();await dash.getByRole('heading',{name:'Review your request'}).waitFor();await fits(dash,width,'mock signed-in request review');
+   await dash.getByRole('heading',{name:'New support request'}).waitFor();
+   await dash.getByLabel('Describe your request').fill('Fictional details for UI review');
+   await dash.getByRole('button',{name:/Review request/}).click();
+   await dash.getByRole('heading',{name:'Review your request'}).waitFor();
+   assert.equal(await dash.locator('input[name="topic"]').inputValue(),'custom-support');
+   assert.equal(await dash.locator('input[name="service"]').inputValue(),'tutoring');
+   assert.equal(await dash.locator('input[name="title"]').inputValue(),'Fictional details for UI review');
+   await fits(dash,width,'mock signed-in request review');
    await signed.close();
   }
  }finally{await browser.close();}
- console.log('PASS: 44 responsive and navigation checks (4 viewports, public and mocked customer). No real accounts or writes.');
+ console.log('PASS: 48 responsive and navigation checks (4 viewports, public and mocked customer). No real accounts or writes.');
 })().catch(error=>{console.error(error);process.exitCode=1});
