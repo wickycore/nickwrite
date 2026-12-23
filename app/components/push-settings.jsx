@@ -1,6 +1,8 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 
+import {checkPushTest} from '../../lib/check-push-test.mjs';
+
 function applicationKey(value){
   const base64=value.replace(/-/g,'+').replace(/_/g,'/');
   return Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
@@ -34,7 +36,7 @@ export default function PushSettings({db}){
       }catch{if(active)setState('error');}
     }
     check();
-    return ()=>{active=false;};
+    return ()=>{active=false;current.current=null;};
   },[db,retry]);
 
   async function change(action){
@@ -66,7 +68,19 @@ export default function PushSettings({db}){
         setMessage('Alerts are off for this browser.');
       }else{
         await device('test',session.sub);
-        setMessage('Test queued. Look for a Nickwrite notification on this device.');
+        setMessage('Test queued. Checking the push service…');
+        const result=await checkPushTest(()=>device('result',session.sub),()=>current.current===session);
+        if(!result)return;
+        if(result==='unregistered'){
+          setState('off');
+          setMessage('This registration is no longer active. Enable alerts again.');
+        }else if(result==='accepted'){
+          setMessage('The push service accepted the test. Look for Nickwrite on your phone. If nothing appears, check that Chrome can show notifications in Android settings.');
+        }else if(result==='failed'){
+          setMessage('The push service could not send the test. Wait 30 seconds and retry.');
+        }else{
+          setMessage('Test status unavailable. Check your phone before trying again.');
+        }
       }
     }catch{
       setMessage(action==='test'?'Could not queue a test. Wait 30 seconds and try again.':'Could not update alerts. Check site permissions and try again.');
@@ -88,6 +102,6 @@ export default function PushSettings({db}){
         <button className="outline" disabled={busy} onClick={()=>change('disable')}>Turn off on this device</button>
       </div>
     </>}
-    <div role="status">{busy?'Updating…':message}</div>
+    <div role="status">{message||(busy?'Updating…':'')}</div>
   </section>;
 }
