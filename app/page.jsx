@@ -1,3 +1,4 @@
+import './home-intake.css';
 import SampleGallery from './components/sample-gallery';
 import GuestRequest from './components/guest-request';
 import PublicHeader from './components/public-header';
@@ -25,23 +26,27 @@ export default function Home(){
    <div className="testing-strip">Testing release · Use fictional information only · No paid bookings</div>
    <section className="nw33-hero" aria-labelledby="home-heading">
     <div className="nw33-hero-copy">
-     <h1 id="home-heading">Academic support,<br/><em>made personal.</em></h1>
-     <p className="nw34-desktop-lead">Make sense of complex coursework, strengthen your writing and move your research forward with personalized academic guidance.</p><p className="nw34-mobile-lead">Personalized guidance for coursework, writing and research.</p>
-     <div className="nw33-hero-links"><a href="/services">Explore support services <span aria-hidden="true">↗</span></a><a href="/track">Track an inquiry <span aria-hidden="true">→</span></a></div>
-     <div className="nw33-trust"><span>✓ Your own words</span><span>✓ Personal guidance</span><span>✓ Clear quotations</span></div>
+     <h1 id="home-heading">Stuck on an assignment?<br/><em>Start here.</em></h1>
+     <p className="nw34-desktop-lead">Get a tricky concept explained, feedback on a draft, or help choosing a research method. Start with one question.</p>
+     <p className="nw34-mobile-lead">Ask for tutoring, draft feedback or research guidance. No account needed.</p>
+     <div className="nw33-hero-links">
+      <a className="nw36-start" href="#start-inquiry">Start an inquiry <span aria-hidden="true">↓</span></a>
+      <a href="/track">Track inquiry <span aria-hidden="true">→</span></a>
+     </div>
+     <div className="nw33-trust"><span>✓ No sign-up required</span><span>✓ Review before sending</span></div>
     </div>
-    <GuestRequest compact/>
+    <div id="start-inquiry" tabIndex={-1}><GuestRequest compact/></div>
    </section>
    <section className="nw32-section nw32-services nw33-expertise" id="services" aria-labelledby="services-heading">
-    <div className="nw32-section-heading"><div><h2 id="services-heading">Explore our expertise.</h2><p>Browse by subject if you prefer.</p></div><a className="nw32-link" href="/services">View all services <span aria-hidden="true">→</span></a></div>
+    <div className="nw32-section-heading"><div><h2 id="services-heading">Find support by subject</h2><p>Choose the area you want to work on.</p></div><a className="nw32-link" href="/services">View all services <span aria-hidden="true">→</span></a></div>
     <div className="nw32-category-grid">{categories.map(({name,desc,group,tone})=><a key={group} className={'nw32-category tone-'+tone} href={group==='all'?'/services':'/services?category='+group}><div className="nw32-category-content"><h3>{name}</h3><p>{desc}</p></div><span className="nw32-category-arrow" aria-hidden="true">↗</span></a>)}</div>
    </section>
    <section className="nw32-section nw32-process" id="process" aria-labelledby="process-heading">
-    <h2 id="process-heading">A simple way to get support.</h2>
+    <h2 id="process-heading">How it works</h2>
     <div className="nw32-process-grid">
       <article><span className="nw32-process-step">1</span><h3>Tell us what you need</h3><p>Describe your learning needs in your own words.</p></article>
-      <article><span className="nw32-process-step">2</span><h3>Discuss your quotation</h3><p>Agree on the scope and price before booking.</p></article>
-      <article><span className="nw32-process-step">3</span><h3>Get personalized guidance</h3><p>Learn, develop your ideas and improve your own work.</p></article>
+      <article><span className="nw32-process-step">2</span><h3>Review your inquiry</h3><p>Check the details and choose website chat or WhatsApp.</p></article>
+      <article><span className="nw32-process-step">3</span><h3>Continue the conversation</h3><p>For website chat, save your private access code to return on another device.</p></article>
     </div>
    </section>
    <section className="nw32-section nw32-research" aria-labelledby="research-heading">
