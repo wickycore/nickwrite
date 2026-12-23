@@ -23,7 +23,7 @@ export default function GuestRequest({compact=false}){
  function prepare(e){e.preventDefault();if(addition){guideRef.current.open=true;setNotice("Add your answers to the draft or clear them before reviewing.");return;}const result=guestSummary(form,localDate());if(result.error){setNotice(result.error);return;}setReview({body:result.body,account:accountLink(form)});setChat(false);requestAnimationFrame(()=>heading.current?.focus());}
  function edit(){setChat(false);setReview(null);setNotice('');requestAnimationFrame(()=>heading.current?.focus());}
  const selected=findTopic(form.topic);
- return <section className={compact?'nw33-home-intake':'nw32-inquiry nw33-inquiry'} aria-label="Request academic support">
+ return <><section className={compact?'nw33-home-intake':'nw32-inquiry nw33-inquiry'} aria-label="Request academic support">
   {!compact&&<div className="nw32-inquiry-intro"><a href="/" className="nw32-link">← Back to Nickwrite</a><h1>Tell us what you need.</h1><p>Describe your learning needs in your own words. No account or payment is required.</p></div>}
   <div className="guest-intake-card nw32-inquiry-card nw33-intake-card" data-ready={today?'true':'false'}>
    {review?<><h2 ref={heading} tabIndex={-1}>Review your inquiry</h2><p className="subtle">Not sent yet. Choose how to send your inquiry.</p><pre className="guest-summary">{review.body}</pre><div className="guest-send-actions"><button className="button" disabled={chat} onClick={()=>setChat(true)}>{chat?'Website chat opened':'Continue in website chat →'}</button><a className="wa-button" href={whatsappLink(review.body)} target="_blank" rel="noopener noreferrer">Open WhatsApp to send ↗</a><button className="textbutton" onClick={edit}>Edit details</button></div>{chat&&<GuestChat key={review.body} embedded initialBody={review.body}/>}<div className="guest-after"><h3>Prefer a full workspace?</h3><p>Create an account to manage documents, requests and quotations. You can archive your unexpired website conversation from this tab.</p><a className="outline" href={review.account}>Create an account (optional)</a></div></>:<>
@@ -56,5 +56,6 @@ export default function GuestRequest({compact=false}){
    </>}
   </div>
   {!compact&&<div className="nw32-inquiry-foot"><p>Use fictional information during testing. New website inquiries have up to 7 days of access. Save the private access code if you want to return on another device.</p><a className="nw32-link" href="/track">Track an existing inquiry →</a></div>}
- </section>;
+ </section>
+ {!chat&&<GuestChat/>}</>;
 }

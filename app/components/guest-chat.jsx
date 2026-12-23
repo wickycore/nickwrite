@@ -28,8 +28,27 @@ export default function GuestChat({embedded=false,initialBody='',tracking=false}
  async function copyCode(){try{await navigator.clipboard.writeText(session);setCopied(true);}catch{resumeInput.current?.select();setCopied(false);setResumeNotice('Select and copy the code manually.');}}
  async function respond(decision){if(lock.current||!quote||status!=='open')return;lock.current=true;setBusy(true);setNotice('');try{const {data,error}=await getClient().rpc('respond_guest_quote',{p_token:session,p_quote:quote.id,p_decision:decision});if(error||data!==decision)throw Error();setQuote(q=>q?{...q,status:data}:q);setNotice('Test quotation response recorded. No payment taken.');}catch{setNotice('Response not confirmed. Refresh before retrying.');}finally{lock.current=false;setBusy(false);}}
  function reset(){if(lock.current)return;try{sessionStorage.removeItem(key);generation.current++;setSession(token());setStatus('new');setLoaded(false);setReference('');setExpires('');setQuote(null);setMessages([]);setBody(initialBody);setSent(false);setNotice('');setShowCode(false);setCopied(false);setRestoring(false);setEnteredCode('');setResumeNotice('');}catch{setNotice('Could not start another session. Use WhatsApp.');}}
- return <>{!embedded&&<button className="floating-chat guest-launch" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?'× Close chat':'✦ Chat with us'}</button>}{open&&<section className={embedded?'guest-inline guest-widget':'guest-widget'} aria-label="Guest support chat">
- <div className="guest-header"><div><strong>Nickwrite support</strong><small>Guest chat · replies when staff are available</small></div>{!embedded&&<button type="button" aria-label="Close chat" onClick={()=>setOpen(false)}>×</button>}</div>
+ const panel=useRef(null);
+ const Panel=embedded?'section':'dialog';
+ useEffect(()=>{
+  if(embedded||!open)return;
+  const dialog=panel.current;
+  dialog.showModal();
+  return ()=>dialog.close();
+ },[embedded,open]);
+ function dismiss(){
+  panel.current.close();
+  setOpen(false);
+  setShowCode(false);
+  setCopied(false);
+  setRestoring(false);
+  setEnteredCode('');
+  setResumeNotice('');
+ }
+ return <>{!embedded&&<button type="button" className="floating-chat guest-launch" aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}>
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12 7.75L3 21l1.75-5A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 10h8m-8 4h5"/></svg>Chat
+ </button>}{open&&<Panel ref={panel} className={embedded?'guest-inline guest-widget':'guest-widget'} aria-label="Guest support chat" onCancel={embedded?undefined:e=>{e.preventDefault();dismiss();}}>
+ <div className="guest-header"><div><strong>Nickwrite support</strong><small>Guest chat · replies when staff are available</small></div>{!embedded&&<button type="button" aria-label="Close chat" onClick={dismiss}>×</button>}</div>
  <p className="guest-note">Testing only. Do not share private information or documents. New inquiries are accessible for up to 7 days. Save your private access code to return on another device.</p>
  {loaded&&<div className="guest-tracking-status"><strong>{guestStage(status,quote)}</strong>{reference&&<small>Reference: {reference}</small>}{expires&&<small>Access until {new Date(expires).toLocaleString()}</small>}</div>}
  {!loaded&&<p className="guest-note" role="status">{notice?'Session unavailable':'Checking guest session…'}</p>}
@@ -44,5 +63,5 @@ export default function GuestChat({embedded=false,initialBody='',tracking=false}
  {messages.length>0&&status!=='expired'&&<p className="guest-note"><a href="/account?tab=guest-archive&auth=register">Save conversation to an account (optional)</a> · Saving closes guest access. First restore this conversation in this tab if you are on another device.</p>}
  {notice&&<p role="status" className="guest-note">{notice}</p>}
  {['closed','expired'].includes(status)?<button className="outline" disabled={busy} onClick={reset}>Start a new chat</button>:<><Receptionist key={session} messages={messages} body={body} onPrepare={setBody} disabled={busy}/><form onSubmit={e=>{e.preventDefault();if(body.trim())exchange(body.trim());}}><label className="guest-label">Your message<textarea value={body} onChange={e=>setBody(e.target.value)} maxLength={1000} rows={2} required placeholder="Ask about tutoring or feedback"/></label><button className="button" disabled={busy||!loaded||!session||!body.trim()}>{busy?'Sending…':'Send message'}</button></form></>}
- <div className="guest-bottom"><button className="textbutton" disabled={busy} onClick={()=>exchange()}>Refresh</button>{!tracking&&<a href="/track">Track inquiry</a>}<a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp instead ↗</a></div></section>}</>;
+ <div className="guest-bottom"><button className="textbutton" disabled={busy} onClick={()=>exchange()}>Refresh</button>{!tracking&&<a href="/track">Track inquiry</a>}<a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp instead ↗</a></div></Panel>}</>;
 }
