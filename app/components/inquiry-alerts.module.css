@@ -1,0 +1,15 @@
+.alerts {
+  background:#edf8f4;
+  border:1px solid #bdded4;
+  border-left:4px solid #105e54;
+  border-radius:14px;
+  padding:14px 18px;
+  margin:14px 0;
+  color:#143f39;
+  text-align:left;
+}
+.alerts small {display:inline-block;margin-inline-start:8px;color:#43625d}
+.row {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #c9e3dc}
+.row span {flex:1 1 220px;font-size:14px}
+.row button {min-height:44px}
+@media(max-width:600px){.row span{flex-basis:100%}.alerts small{display:block;margin:4px 0}}
