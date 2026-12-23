@@ -26,7 +26,7 @@ export default function Home(){
    <div className="testing-strip">Testing release · Use fictional information only · No paid bookings</div>
    <section className="nw33-hero" aria-labelledby="home-heading">
     <div className="nw33-hero-copy">
-     <h1 id="home-heading">Stuck on an assignment?<br/><em>Start here.</em></h1>
+     <h1 id="home-heading">Academic support,<br/><em>made personal.</em></h1>
      <p className="nw34-desktop-lead">Get a tricky concept explained, feedback on a draft, or help choosing a research method. Start with one question.</p>
      <p className="nw34-mobile-lead">Ask for tutoring, draft feedback or research guidance. No account needed.</p>
      <div className="nw33-hero-links">
