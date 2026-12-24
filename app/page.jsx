@@ -1,4 +1,5 @@
 import './home-intake.css';
+import StudyArt,{SubjectIcon} from './components/study-art';
 import SampleGallery from './components/sample-gallery';
 import GuestRequest from './components/guest-request';
 import PublicHeader from './components/public-header';
@@ -23,30 +24,30 @@ export default function Home(){
  return <div className="site-v10 site-v11 nw32 nw32-home nw33-home">
   <PublicHeader/>
   <main>
-   <div className="testing-strip">Testing release · Use fictional information only · No paid bookings</div>
+   <div className="testing-strip">Testing only · Use fictional details · No payments</div>
    <section className="nw33-hero" aria-labelledby="home-heading">
     <div className="nw33-hero-copy">
      <h1 id="home-heading">Academic support,<br/><em>made personal.</em></h1>
-     <p className="nw34-desktop-lead">Get a tricky concept explained, feedback on a draft, or help choosing a research method. Start with one question.</p>
-     <p className="nw34-mobile-lead">Ask for tutoring, draft feedback or research guidance. No account needed.</p>
+     <p className="nw34-desktop-lead">Get feedback on a draft, work through a tricky concept, or plan your research with a tutor.</p>
+     <p className="nw34-mobile-lead">Tutoring, draft feedback and research guidance. No sign-up needed.</p>
      <div className="nw33-hero-links">
-      <a className="nw36-start" href="#start-inquiry">Start an inquiry <span aria-hidden="true">↓</span></a>
+      <a className="nw36-start" href="#start-inquiry">Start an inquiry <span aria-hidden="true">→</span></a>
       <a href="/track">Track inquiry <span aria-hidden="true">→</span></a>
      </div>
-     <div className="nw33-trust"><span>✓ No sign-up required</span><span>✓ Review before sending</span></div>
+     <StudyArt/>
     </div>
     <div id="start-inquiry" tabIndex={-1}><GuestRequest compact/></div>
    </section>
    <section className="nw32-section nw32-services nw33-expertise" id="services" aria-labelledby="services-heading">
-    <div className="nw32-section-heading"><div><h2 id="services-heading">Find support by subject</h2><p>Choose the area you want to work on.</p></div><a className="nw32-link" href="/services">View all services <span aria-hidden="true">→</span></a></div>
-    <div className="nw32-category-grid">{categories.map(({name,desc,group,tone})=><a key={group} className={'nw32-category tone-'+tone} href={group==='all'?'/services':'/services?category='+group}><div className="nw32-category-content"><h3>{name}</h3><p>{desc}</p></div><span className="nw32-category-arrow" aria-hidden="true">↗</span></a>)}</div>
+    <div className="nw32-section-heading"><div><h2 id="services-heading">Find support by subject</h2><p>Pick a subject to explore your options.</p></div><a className="nw32-link" href="/services">View all services <span aria-hidden="true">→</span></a></div>
+    <div className="nw32-category-grid">{categories.map(({name,desc,group,tone})=><a key={group} className={'nw32-category tone-'+tone} href={group==='all'?'/services':'/services?category='+group}><span className="subject-mark"><SubjectIcon group={group}/></span><div className="nw32-category-content"><h3>{name}</h3><p>{desc}</p></div><span className="nw32-category-arrow" aria-hidden="true">↗</span></a>)}</div>
    </section>
    <section className="nw32-section nw32-process" id="process" aria-labelledby="process-heading">
     <h2 id="process-heading">How it works</h2>
     <div className="nw32-process-grid">
-      <article><span className="nw32-process-step">1</span><h3>Tell us what you need</h3><p>Describe your learning needs in your own words.</p></article>
-      <article><span className="nw32-process-step">2</span><h3>Review your inquiry</h3><p>Check the details and choose website chat or WhatsApp.</p></article>
-      <article><span className="nw32-process-step">3</span><h3>Continue the conversation</h3><p>For website chat, save your private access code to return on another device.</p></article>
+      <article><span className="nw32-process-step">1</span><h3>Ask a question</h3><p>Tell us what you’re studying and where you got stuck.</p></article>
+      <article><span className="nw32-process-step">2</span><h3>Choose how to send it</h3><p>Check the details and choose website chat or WhatsApp.</p></article>
+      <article><span className="nw32-process-step">3</span><h3>Come back for replies</h3><p>For website chat, save your private access code to return on another device.</p></article>
     </div>
    </section>
    <section className="nw32-section nw32-research" aria-labelledby="research-heading">
@@ -54,10 +55,10 @@ export default function Home(){
      <div className="nw32-example"><SampleGallery compact/></div>
    </section>
    <section className="nw32-section nw32-faq" id="faq" aria-labelledby="faq-heading">
-    <div><h2 id="faq-heading">Questions?</h2><p>Everything you need to get started.</p></div><div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div><h2 id="faq-heading">Common questions</h2><p>How pricing, deadlines and guest access work.</p></div><div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
    </section>
    <section className="nw32-contact"><div><h2>Need to speak with us?</h2><p>Ask a question about your learning needs.</p></div><div className="nw32-contact-actions"><a className="button" href="/request">Start an inquiry</a><a className="nw32-secondary" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us ↗</a></div></section>
   </main>
-  <footer className="nw32-footer"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><div><a href="/services">Services</a><a href="/track">Track inquiry</a><a href="/privacy">Privacy</a><a href="/terms">Testing terms</a></div><small>© 2026 Nickwrite · v0.35.0</small></footer>
+  <footer className="nw32-footer"><a className="brand" href="/"><b>N</b>nick<span>write.</span></a><div><a href="/services">Services</a><a href="/track">Track inquiry</a><a href="/privacy">Privacy</a><a href="/terms">Testing terms</a></div><small>© 2026 Nickwrite</small></footer>
  </div>;
 }
