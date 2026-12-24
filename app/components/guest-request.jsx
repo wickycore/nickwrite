@@ -19,7 +19,24 @@ export default function GuestRequest({compact=false}){
   guideRef.current.open=false;
   detailsRef.current.focus();
  }
- useEffect(()=>{const date=localDate();setToday(date);if(!compact){const selection=guestSelection(new URLSearchParams(window.location.search),date);setForm(f=>({...f,...selection}));}},[compact]);
+ useEffect(()=>{
+  const date=localDate();
+  const selection=compact?{}:guestSelection(new URLSearchParams(window.location.search),date);
+  const typed=detailsRef.current?.value??'';
+  const topic=guideRef.current?.querySelector('input')?.value;
+  const goalDraft=guideRef.current?.querySelector('textarea')?.value;
+  if(topic)setSubject(topic);
+  if(goalDraft)setGoal(goalDraft);
+  setForm(f=>({...f,...selection,details:f.details||typed}));
+  setToday(date);
+  if(!compact)return;
+  function focusDraft(){
+   if(location.hash==='#start-inquiry') (detailsRef.current||heading.current)?.focus({preventScroll:true});
+  }
+  focusDraft();
+  window.addEventListener('hashchange',focusDraft);
+  return ()=>window.removeEventListener('hashchange',focusDraft);
+ },[compact]);
  function update(name,value){setForm(f=>({...f,[name]:value}));setNotice('');}
  function prepare(e){e.preventDefault();if(addition){guideRef.current.open=true;guideRef.current.querySelector("summary").focus();setNotice("Add your answers to the draft or clear them before reviewing.");return;}const result=guestSummary(form,localDate());if(result.error){setNotice(result.error);if(form.date&&form.date<localDate())e.currentTarget.querySelector('input[type=date]').closest('details').open=true;return;}setReview({body:result.body,account:accountLink(form)});setChat(false);requestAnimationFrame(()=>heading.current?.focus());}
  function edit(){setChat(false);setReview(null);setNotice('');requestAnimationFrame(()=>heading.current?.focus());}
@@ -47,7 +64,7 @@ export default function GuestRequest({compact=false}){
     <form className="requestform nw33-direct-form" onSubmit={prepare} onInvalidCapture={e=>{const section=e.target.closest('details');if(section)section.open=true;}}>
      <label className="nw-message-label"><span className="nw-hidden-label">Describe your request</span><textarea ref={detailsRef} id="inquiry-details" required maxLength={600} rows={4} value={form.details} onChange={e=>update('details',e.target.value)} placeholder="What would you like help with? Include your subject and where you’re stuck."/></label>
      <div className="nw33-intake-meta">
-      {!form.details.trim()&&<div className="draft-starters" role="group" aria-label="Example prompts"><small>Try</small>{inquiryExamples(form.topic).map(([name,text])=><button key={name} type="button" onClick={()=>start(text)}>{name}</button>)}</div>}
+      {!form.details.trim()&&<div className="draft-starters" role="group" aria-label="Example prompts"><small>Try</small>{inquiryExamples(form.topic).map(([name,text])=><button key={name} type="button" disabled={!today} onClick={()=>start(text)}>{name}</button>)}</div>}
       {selected?.id!=='custom-support'&&<span className="nw33-selection">{selected?.title}</span>}
       <small>{form.details.length}/600</small>
      </div>
@@ -69,7 +86,7 @@ export default function GuestRequest({compact=false}){
      </div></details>
      </div>
      {addition&&<small role="status">Your guided answers are separate until you choose “Add to my draft”.</small>}
-     <label className="checkline"><input type="checkbox" required checked={form.integrity} onChange={e=>update('integrity',e.target.checked)}/> I’m asking for guidance or feedback on my own work.</label>
+     <label className="checkline"><input type="checkbox" disabled={!today} required checked={form.integrity} onChange={e=>update('integrity',e.target.checked)}/> I’m asking for guidance or feedback on my own work.</label>
      <button className="button nw33-action" disabled={!today}>Review inquiry <span aria-hidden="true">→</span></button>
      <small className="nw33-form-note">No account or payment needed</small>
      {notice&&<p role="alert" className="notice">{notice}</p>}
