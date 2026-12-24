@@ -38,7 +38,7 @@ function emailPayload(job){
  const guestId=UUID.test(job.guest_thread_id??'')?job.guest_thread_id.toLowerCase():null;
  const requestId=UUID.test(job.request_id??'')?job.request_id.toLowerCase():null;
  const ref=(typeof job.request_reference==="number"||typeof job.request_reference==="string")&&/^\d{1,18}$/.test(String(job.request_reference))?"Reference: NW-"+String(job.request_reference).padStart(6,"0")+"\n\n":guestId?"Reference: G-"+guestId.slice(0,8).toUpperCase()+"\n\n":"";
- const destination=staff?(guestId?"/admin?guest="+guestId:requestId?"/admin?request="+requestId:"/admin"):"/account";
+ const destination=staff?(guestId?"/admin?guest="+guestId:requestId?"/admin?request="+requestId:"/admin"):job.event_kind==="new_message"&&requestId?"/account?tab=messages&conversation="+requestId:"/account";
  const intro=job.test_job?"This is an admin-only scheduled email test. No customer was contacted.\n\n":"";
  if(job.test_job)subject="[Automation test] "+subject;
  return {sender:{name:"Nickwrite",email:SUPPORT_EMAIL},replyTo:{name:"Nickwrite Support",email:SUPPORT_EMAIL},

@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createClient} from '@supabase/supabase-js';
 import {GuestQuote} from './guest-quote';
+import {guestProgress} from '../../lib/guest-progress.mjs';
 import {guestStage} from '../../lib/guest-quote.mjs';
 import {guestStorageKey as key,normalizeGuestCode,canResume,receptionistPrompt,intakeDetails} from '../../lib/guest-resume.mjs';
 const wa='https://wa.me/17787445160?text=Hi%21%20I%20need%20help%20with%20my%20coursework.';
@@ -20,6 +21,43 @@ export default function GuestChat({embedded=false,initialBody='',tracking=false}
  const [open,setOpen]=useState(embedded),[session,setSession]=useState(''),[messages,setMessages]=useState([]),[status,setStatus]=useState('new'),[body,setBody]=useState(initialBody),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),[reference,setReference]=useState(''),[expires,setExpires]=useState(''),[quote,setQuote]=useState(null),[loaded,setLoaded]=useState(false);
  const [showCode,setShowCode]=useState(false),[restoring,setRestoring]=useState(false),[enteredCode,setEnteredCode]=useState(''),[resumeNotice,setResumeNotice]=useState(''),[copied,setCopied]=useState(false);
  const lock=useRef(false),generation=useRef(0),resumeInput=useRef(null);
+ const [unread,setUnread]=useState([]),[checkingFailed,setCheckingFailed]=useState(false);
+ const readGeneration=useRef(0),logRef=useRef(null);
+ const visibleUnread=messages.filter(m=>m.sender==='staff'&&unread.includes(m.id));
+ async function checkReplies(code,seen=[]){
+  const seq=++readGeneration.current;
+  try{
+   const {data,error}=await getClient().rpc('guest_reply_state',{p_token:code,p_seen:seen});
+   if(seq!==readGeneration.current)return;
+   if(error||!Array.isArray(data))throw Error();
+   setUnread(data);
+   setCheckingFailed(false);
+  }catch{if(seq===readGeneration.current)setCheckingFailed(true);}
+ }
+ useEffect(()=>{
+  setUnread([]);
+  setCheckingFailed(false);
+  return ()=>{readGeneration.current++;};
+ },[session]);
+ useEffect(()=>{
+  if(open){
+   if(session&&reference&&messages.some(m=>m.sender==='staff'))checkReplies(session);
+   return;
+  }
+  let code;
+  try{code=normalizeGuestCode(sessionStorage.getItem(key));}catch{}
+  if(!code)return;
+  function poll(){if(document.visibilityState==='visible')checkReplies(code);}
+  poll();
+  const timer=setInterval(poll,30000);
+  document.addEventListener('visibilitychange',poll);
+  return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',poll);readGeneration.current++;};
+ },[open,session,reference,messages]);
+ function jumpToReply(){
+  const node=logRef.current?.querySelector('[data-unread="true"]');
+  node?.scrollIntoView({block:'center'});
+  node?.focus({preventScroll:true});
+ }
  function apply(data){setLoaded(true);setStatus(data.status);setMessages(data.messages??[]);setReference(data.reference??'');setExpires(data.expires_at??'');setQuote(data.quote??null);if(!data.reference)setShowCode(false);}
  useEffect(()=>{if(!open)return;try{setSession(token());}catch{setNotice('Browser storage is unavailable. Please use WhatsApp.');}},[open]);
  async function exchange(text=null){if(!session)return;if(lock.current){if(text!==null)setNotice('Chat is refreshing. Please try sending again.');return;}const seq=generation.current;lock.current=true;setBusy(true);try{const {data,error}=await getClient().rpc('guest_chat',{p_token:session,p_body:text});if(seq!==generation.current)return;if(error||!data)throw Error();apply(data);setNotice('');if(text!==null&&data.status==='open'){setBody('');setSent(true);}}catch{if(seq===generation.current)setNotice('Chat temporarily unavailable or message limit reached. Refresh or use WhatsApp.');}finally{lock.current=false;setBusy(false);}}
@@ -28,6 +66,7 @@ export default function GuestChat({embedded=false,initialBody='',tracking=false}
  async function copyCode(){try{await navigator.clipboard.writeText(session);setCopied(true);}catch{resumeInput.current?.select();setCopied(false);setResumeNotice('Select and copy the code manually.');}}
  async function respond(decision){if(lock.current||!quote||status!=='open')return;lock.current=true;setBusy(true);setNotice('');try{const {data,error}=await getClient().rpc('respond_guest_quote',{p_token:session,p_quote:quote.id,p_decision:decision});if(error||data!==decision)throw Error();setQuote(q=>q?{...q,status:data}:q);setNotice('Test quotation response recorded. No payment taken.');}catch{setNotice('Response not confirmed. Refresh before retrying.');}finally{lock.current=false;setBusy(false);}}
  function reset(){if(lock.current)return;try{sessionStorage.removeItem(key);generation.current++;setSession(token());setStatus('new');setLoaded(false);setReference('');setExpires('');setQuote(null);setMessages([]);setBody(initialBody);setSent(false);setNotice('');setShowCode(false);setCopied(false);setRestoring(false);setEnteredCode('');setResumeNotice('');}catch{setNotice('Could not start another session. Use WhatsApp.');}}
+ const progress=guestProgress(status,quote,messages);
  const panel=useRef(null);
  const Panel=embedded?'section':'dialog';
  useEffect(()=>{
@@ -46,11 +85,13 @@ export default function GuestChat({embedded=false,initialBody='',tracking=false}
   setResumeNotice('');
  }
  return <>{!embedded&&<button type="button" className="floating-chat guest-launch" aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}>
-  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12 7.75L3 21l1.75-5A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 10h8m-8 4h5"/></svg>Chat
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12 7.75L3 21l1.75-5A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 10h8m-8 4h5"/></svg>Chat{unread.length>0&&<span className="nw-reply-count" aria-label={unread.length+' unread replies'}>{unread.length}</span>}
  </button>}{open&&<Panel ref={panel} className={embedded?'guest-inline guest-widget':'guest-widget'} aria-label="Guest support chat" onCancel={embedded?undefined:e=>{e.preventDefault();dismiss();}}>
  <div className="guest-header"><div><strong>Nickwrite support</strong><small>Guest chat · replies when staff are available</small></div>{!embedded&&<button type="button" aria-label="Close chat" onClick={dismiss}>×</button>}</div>
  <p className="guest-note">Testing only. Do not share private information or documents. New inquiries are accessible for up to 7 days. Save your private access code to return on another device.</p>
- {loaded&&<div className="guest-tracking-status"><strong>{guestStage(status,quote)}</strong>{reference&&<small>Reference: {reference}</small>}{expires&&<small>Access until {new Date(expires).toLocaleString()}</small>}</div>}
+ {loaded&&<div className="guest-tracking-status"><strong>{progress.title||guestStage(status,quote)}</strong>
+ {progress.steps&&<ol className="nw-guest-steps" aria-label="Inquiry progress">{progress.steps.map((label,i)=><li key={label} aria-current={progress.index===i?'step':undefined} data-reached={i<=progress.index}>{label}</li>)}</ol>}
+ <span>{progress.hint}</span>{reference&&<small>Reference: {reference}</small>}{expires&&<small>Access until {new Date(expires).toLocaleString()}</small>}</div>}
  {!loaded&&<p className="guest-note" role="status">{notice?'Session unavailable':'Checking guest session…'}</p>}
  <div className="nw35-resume">
  {reference&&status!=='expired'&&<><button type="button" className="outline" aria-expanded={showCode} onClick={()=>{setShowCode(v=>!v);setCopied(false);}}>{showCode?'Hide private access code':'Save private access code'}</button>{showCode&&<div className="nw35-code-panel"><p>Anyone with this code can access this guest conversation until it expires or is saved to an account. Keep it private. Never send it to support.</p><label>Private access code<input ref={resumeInput} type="text" readOnly value={session} autoComplete="off" spellCheck={false} onFocus={e=>e.target.select()}/></label><button type="button" className="button" onClick={copyCode}>{copied?'Copied':'Copy access code'}</button><small>To return, open Track inquiry and enter this code. The reference alone cannot unlock the conversation.</small></div>}</>}
@@ -58,7 +99,9 @@ export default function GuestChat({embedded=false,initialBody='',tracking=false}
  {restoring&&<form className="nw35-restore-form" onSubmit={restore}><label>Private access code<input type="password" value={enteredCode} onChange={e=>setEnteredCode(e.target.value)} maxLength={70} autoComplete="off" spellCheck={false} required placeholder="64-character private code"/></label>{reference&&<small>Restoring replaces the conversation in this tab. Save your current access code first if you need it later.</small>}<button className="button" disabled={busy||!enteredCode.trim()}>{busy?'Restoring…':'Restore conversation'}</button></form>}
  {resumeNotice&&<p role="status" className="guest-note">{resumeNotice}</p>}</div>
  {quote&&<GuestQuote key={quote.id} quote={quote} busy={busy} closed={status!=='open'} onRespond={respond}/>}
- <div className="guest-log" role="log" aria-live="polite">{messages.length===0?<p>Hi! What academic guidance can we help you with?</p>:messages.map(m=><div key={m.id} className={'guest-bubble '+(m.sender==='guest'?'mine':'theirs')}><small>{m.sender==='guest'?'You':'Nickwrite'}</small><p>{m.body}</p></div>)}</div>
+ {visibleUnread.length>0&&<div className="nw-reply-actions"><button type="button" className="textbutton" onClick={jumpToReply}>View {visibleUnread.length} unread {visibleUnread.length===1?'reply':'replies'} ↓</button><button type="button" className="outline" onClick={()=>checkReplies(session,visibleUnread.map(m=>m.id))}>Mark as read</button></div>}
+ {checkingFailed&&reference&&<small role="status">Unread count unavailable. Refresh to try again.</small>}
+ <div ref={logRef} className="guest-log" role="log" aria-live="polite">{messages.length===0?<p>Hi! What academic guidance can we help you with?</p>:messages.map(m=><div key={m.id} tabIndex={-1} data-unread={unread.includes(m.id)} className={'guest-bubble '+(m.sender==='guest'?'mine':'theirs')}><small>{m.sender==='guest'?'You':unread.includes(m.id)?'Nickwrite · Unread':'Nickwrite'}</small><p>{m.body}</p></div>)}</div>
  {sent&&<p className="guest-sent" role="status">Message received in this guest conversation. Staff can reply here when available.</p>}
  {messages.length>0&&status!=='expired'&&<p className="guest-note"><a href="/account?tab=guest-archive&auth=register">Save conversation to an account (optional)</a> · Saving closes guest access. First restore this conversation in this tab if you are on another device.</p>}
  {notice&&<p role="status" className="guest-note">{notice}</p>}

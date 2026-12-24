@@ -423,3 +423,32 @@ dialog.guest-widget .guest-log:has(>p:only-child) {display:none}
   body:has(.nw34-mobile-menu[open]) .guest-launch,
   body:has(:is(input,textarea,select):focus) .guest-launch {visibility:hidden}
 }
+
+.nw-reply-count,.nw-nav-count {display:inline-grid;place-items:center;border-radius:20px;min-width:20px;padding:2px 5px;font-size:12px;font-weight:750;background:#fff;color:#105e54}
+.nw-nav-count {background:#105e54;color:#fff;margin-left:3px}
+.nw-guest-steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;list-style:none;margin:6px 0;padding:0}
+.nw-guest-steps li {border-top:4px solid #cbd5e1;padding-top:5px;font-size:11px;color:#475569;text-align:center;overflow-wrap:anywhere}
+.nw-guest-steps li[data-reached=true] {border-color:#107664;color:#105e54}
+.nw-guest-steps li[aria-current=step] {font-weight:750}
+.guest-widget .guest-tracking-status {margin:0;min-width:0;background:#f1f8f5;color:#17463d;border-color:#ccdfd7}
+.nw-reply-actions,.nw-inbox-callout {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nw-reply-actions button,.nw-open-unread {min-height:44px}
+.guest-log .guest-bubble[data-unread=true] {background:#ecfdf5;border:1px solid #13826d}
+.guest-log .guest-bubble {flex-shrink:0}
+.nw-inbox-callout {background:#eaf7f1;border:1px solid #b0d9c9;border-radius:14px;padding:14px 16px;color:#134739;margin:0 0 16px}
+.nw-inbox-callout>div {min-width:0;flex:1 1 200px}
+.nw-inbox-callout small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-open-unread {display:block;background:none;border:0;padding:0;color:#105e54;font:600 14px system-ui;cursor:pointer}
+.nw-mail-note {font-size:13px;color:#475569;margin:4px 0 12px}
+@media(max-width:680px){
+ .customer-dash .message-inbox {display:flex;flex-direction:column;gap:12px}
+ .customer-dash .conversation-main {min-width:0;order:-1}
+ .customer-dash .message-inbox .conversation-list {max-height:330px;display:flex;flex-direction:column}
+ .customer-dash .conversation-list>button {flex-shrink:0;min-height:44px}
+ .customer-dash .chatheader {flex-wrap:wrap;gap:8px}
+ .customer-dash .chatheader h3 {overflow-wrap:anywhere}
+ .customer-dash .chatform textarea,.customer-dash .inbox-search input {font-size:16px}
+ .customer-dash .nw-inbox-callout .button {width:100%;min-height:44px}
+ .guest-widget .nw-guest-steps li {font-size:10px}
+ .guest-widget .guest-log {max-height:35dvh}
+}
